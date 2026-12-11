@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { preloadRunner } from '../../services/codeRunner';
 import {
   ArrowLeft,
@@ -581,8 +582,8 @@ const CodeExercisePage: React.FC<Props> = ({
                         </div>
 
                         {/* Hint Text Content */}
-                        <div className="text-xs leading-relaxed text-[var(--color-text-main)] font-mono whitespace-pre-wrap bg-white/40 dark:bg-black/20 p-3 rounded-xl border border-black/5 dark:border-white/5">
-                          {hint.response_text || (lang === 'fr' ? 'Indice indisponible.' : 'Hint unavailable.')}
+                        <div className="text-xs leading-relaxed text-[var(--color-text-main)] break-words bg-white/40 dark:bg-black/20 p-3 rounded-xl border border-black/5 dark:border-white/5 space-y-2 [&_p]:whitespace-pre-line [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_code]:font-mono [&_code]:text-[11px] [&_code]:px-1 [&_code]:rounded [&_code]:bg-black/10 [&_pre]:overflow-x-auto [&_pre]:p-2 [&_pre]:rounded-lg [&_pre]:bg-[#0f172a] [&_pre]:text-[#e2e8f0] [&_pre_code]:bg-transparent [&_pre_code]:text-[#e2e8f0]">
+                          <ReactMarkdown>{hint.response_text || (lang === 'fr' ? 'Indice indisponible.' : 'Hint unavailable.')}</ReactMarkdown>
                         </div>
 
                         {/* Strict compliance visual banner for final solution */}
