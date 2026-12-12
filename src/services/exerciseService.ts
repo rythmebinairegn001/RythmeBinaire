@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { ExerciseTest, ExerciseSubmission, AiHintRequest } from '../types/database';
 import { getTestsForExercise } from '../data/exerciseTestsData';
 import { runLocally } from './codeRunner';
+import { runHtmlExercise } from './htmlRunner';
 import { saveTests, loadTests } from '../lib/offlineStore';
 
 export interface ExecuteRequest {
@@ -23,6 +24,8 @@ export interface ExecuteResponse {
   output: string;
   execution_time_ms: number;
   failed_tests: FailedTestDetail[];
+  /** Page HTML de l'élève, pour l'aperçu (exercices HTML/CSS). */
+  preview_html?: string;
 }
 
 export interface HintRequest {
@@ -224,6 +227,14 @@ export async function executeCode(
     }
   }
 
+  // HTML/CSS : vraie vérification de la page, dans le navigateur
+  if (req.language === 'html') {
+    const tests = req.tests.length > 0 ? req.tests : getTestsForExercise(req.exercise_id);
+    const htmlResult = await runHtmlExercise(req.code, tests);
+    await recordSubmission(userId, req.exercise_id, req.code, htmlResult);
+    return htmlResult;
+  }
+
   // Exécution réelle dans le navigateur (Python via Pyodide, JavaScript)
   const local = await runLocally(req);
   if (local) {
@@ -231,142 +242,12 @@ export async function executeCode(
     return local;
   }
 
-  // Langages non gérés (ex : html) : simulation
-  const result = await simulateMockExecution(req);
-  await recordSubmission(userId, req.exercise_id, req.code, result);
-  return result;
-}
-
-/**
- * Mock simulator for code sandbox execution:
- * Returns realistic compiler output tagged with [MOCK]
- */
-async function simulateMockExecution(req: ExecuteRequest): Promise<ExecuteResponse> {
-  // Artificial network/compilation latency
-  await new Promise((resolve) => setTimeout(resolve, 600 + Math.random() * 400));
-
-  const codeTrimmed = req.code.trim();
-
-  // 1. Empty code check
-  if (!codeTrimmed) {
-    return {
-      status: 'error',
-      output: `[MOCK] Erreur d'exécution (${req.language}) :\nFichier vide. Aucun code à exécuter.`,
-      execution_time_ms: 12,
-      failed_tests: [
-        {
-          message: '[MOCK] Aucun code fourni dans l’éditeur',
-        },
-      ],
-    };
-  }
-
-  // 2. Python syntax error detection
-  if (req.language.toLowerCase() === 'python') {
-    // Check for unbalanced quotes or parentheses
-    const openParens = (codeTrimmed.match(/\(/g) || []).length;
-    const closeParens = (codeTrimmed.match(/\)/g) || []).length;
-    if (openParens !== closeParens) {
-      return {
-        status: 'error',
-        output: `[MOCK] SyntaxError: parenthesis '(' was never closed\n  File "main.py", line 1\n    ${codeTrimmed.split('\n')[0]}\n    ^\nSyntaxError: unmatched parentheses`,
-        execution_time_ms: 38,
-        failed_tests: [
-          {
-            message: '[MOCK] Erreur de syntaxe Python : parenthèse non fermée',
-          },
-        ],
-      };
-    }
-
-    const doubleQuotes = (codeTrimmed.match(/"/g) || []).length;
-    const singleQuotes = (codeTrimmed.match(/'/g) || []).length;
-    if (doubleQuotes % 2 !== 0 || singleQuotes % 2 !== 0) {
-      return {
-        status: 'error',
-        output: `[MOCK] SyntaxError: unterminated string literal (detected at line 1)\n  File "main.py", line 1\n    ${codeTrimmed.split('\n')[0]}\n    ^\nSyntaxError: EOL while scanning string literal`,
-        execution_time_ms: 42,
-        failed_tests: [
-          {
-            message: '[MOCK] Erreur de syntaxe Python : chaîne de caractères non fermée',
-          },
-        ],
-      };
-    }
-  }
-
-  // 3. Evaluation against expected tests
-  const tests = req.tests.length > 0 ? req.tests : getTestsForExercise(req.exercise_id);
-  const failedTests: FailedTestDetail[] = [];
-
-  // Realistic evaluation heuristics per exercise
-  let allPass = false;
-  let simulatedOutput = '';
-
-  if (req.exercise_id === 'ex-py-101') {
-    const hasTargetString =
-      codeTrimmed.includes('Hello RythmeBinaireGn') &&
-      codeTrimmed.toLowerCase().includes('print');
-
-    if (hasTargetString) {
-      allPass = true;
-      simulatedOutput = `[MOCK] Hello RythmeBinaireGn\n\n----------------------------------------\nTests exécutés : 2/2 réussis\nTemps d'exécution : 68 ms\nMémoire utilisée : 7.4 MB`;
-    } else {
-      allPass = false;
-      const extractedPrint = codeTrimmed.match(/print\((.*?)\)/)?.[1] || 'None';
-      simulatedOutput = `[MOCK] Sortie d'exécution :\n${extractedPrint.replace(/["']/g, '')}\n\nAssertionError: La sortie ne correspond pas à l'énoncé.\nAttendu : "Hello RythmeBinaireGn"`;
-      failedTests.push({
-        test_id: tests[0]?.id || 'test-1',
-        expected: 'Hello RythmeBinaireGn',
-        actual: extractedPrint.replace(/["']/g, ''),
-        message: '[MOCK] La chaîne affichée ne correspond pas exactement au texte demandé.',
-      });
-    }
-  } else if (req.exercise_id === 'ex-py-102') {
-    const hasVariables =
-      codeTrimmed.includes('ville') &&
-      codeTrimmed.includes('pays') &&
-      codeTrimmed.includes('message');
-    const hasConakryGuinee =
-      codeTrimmed.includes('Conakry') && codeTrimmed.includes('Guinée');
-    const hasPrint = codeTrimmed.includes('print');
-
-    if (hasVariables && hasConakryGuinee && hasPrint) {
-      allPass = true;
-      simulatedOutput = `[MOCK] Bienvenue à Conakry, en Guinée !\n\n----------------------------------------\nTests exécutés : 1/1 réussi\nTemps d'exécution : 74 ms`;
-    } else {
-      allPass = false;
-      simulatedOutput = `[MOCK] Échec du test unitaire :\nVariables attendues non définies ou message incomplet.\nAssurez-vous de définir 'message' avec la f-string et de l'afficher avec print(message).`;
-      failedTests.push({
-        test_id: tests[0]?.id || 'test-1',
-        expected: 'Bienvenue à Conakry, en Guinée !',
-        actual: 'Sortie incomplète ou incorrecte',
-        message: '[MOCK] La variable message ou son affichage n’est pas conforme à la consigne.',
-      });
-    }
-  } else {
-    // Generic exercise fallback
-    const expected = tests[0]?.expected_output || '';
-    if (expected && codeTrimmed.includes(expected)) {
-      allPass = true;
-      simulatedOutput = `[MOCK] ${expected}\n\n----------------------------------------\nValidation réussie : tous les tests ont passé !`;
-    } else {
-      allPass = false;
-      simulatedOutput = `[MOCK] Sortie d'exécution :\nCode exécuté sans lever d'exception.\nCependant, les tests attendus n'ont pas été validés.`;
-      failedTests.push({
-        test_id: tests[0]?.id || 'test-default',
-        expected: expected || 'Sortie conforme',
-        actual: 'Valeur retournée divergente',
-        message: '[MOCK] Le résultat produit ne valide pas le jeu de test.',
-      });
-    }
-  }
-
+  // Langage non pris en charge : on le dit honnêtement, sans simuler un résultat.
   return {
-    status: allPass ? 'pass' : 'fail',
-    output: simulatedOutput,
-    execution_time_ms: Math.floor(55 + Math.random() * 60),
-    failed_tests: failedTests,
+    status: 'error',
+    output: `L'exécution du langage « ${req.language} » n'est pas encore disponible sur la plateforme.`,
+    execution_time_ms: 0,
+    failed_tests: [{ message: `Langage non pris en charge : ${req.language}` }],
   };
 }
 
@@ -461,6 +342,11 @@ export async function requestAiHint(req: HintRequest): Promise<HintResponse> {
       throw new Error(payload?.error || 'Le tuteur est momentanément indisponible.');
     }
     return payload as HintResponse;
+  }
+
+  // En production, jamais de faux indices : si le tuteur n'est pas configuré, on le dit honnêtement.
+  if (!import.meta.env?.DEV) {
+    throw new Error("Le tuteur IA n'est pas disponible pour le moment. Réessaie plus tard.");
   }
 
   // Mode développement (pas de tuteur configuré) : faux indices clairement marqués [MOCK].

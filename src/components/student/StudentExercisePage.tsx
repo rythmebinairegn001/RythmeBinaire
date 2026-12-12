@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { describeRule } from '../../services/htmlRunner';
 import ReactMarkdown from 'react-markdown';
 import { preloadRunner } from '../../services/codeRunner';
 import {
@@ -173,7 +174,7 @@ const CodeExercisePage: React.FC<Props> = ({
       const msg = err instanceof Error ? err.message : 'Erreur de communication avec le bac à sable';
       setExecutionResult({
         status: 'error',
-        output: `[MOCK] Erreur système : ${msg}`,
+        output: `Erreur : ${msg}`,
         execution_time_ms: 0,
         failed_tests: [{ message: msg }],
       });
@@ -459,7 +460,7 @@ const CodeExercisePage: React.FC<Props> = ({
                                 {t.exercise.expectedOutput} :
                               </span>
                               <code className="text-emerald-600 dark:text-emerald-400 font-bold">
-                                {testItem.expected_output}
+                                {exercise.language === 'html' ? describeRule(testItem.expected_output, lang) : testItem.expected_output}
                               </code>
                             </div>
                           )}
@@ -639,7 +640,7 @@ const CodeExercisePage: React.FC<Props> = ({
               <div className="flex items-center gap-2">
                 <Terminal className="w-4 h-4 text-slate-500" />
                 <span className="text-xs font-bold text-[var(--color-text-main)] font-mono">
-                  main.{exercise.language === 'python' ? 'py' : exercise.language === 'sql' ? 'sql' : 'js'}
+                  {exercise.language === 'html' ? 'index.html' : `main.${exercise.language === 'python' ? 'py' : exercise.language === 'sql' ? 'sql' : 'js'}`}
                 </span>
               </div>
 
@@ -732,6 +733,21 @@ const CodeExercisePage: React.FC<Props> = ({
                 </span>
               )}
             </div>
+
+            {/* Aperçu de la page de l'élève (exercices HTML/CSS) : sans JavaScript, isolé du site */}
+            {executionResult?.preview_html && (
+              <div className="space-y-1.5">
+                <h4 className="text-xs font-bold text-[var(--color-text-muted)]">
+                  {lang === 'fr' ? 'Aperçu de ta page' : 'Preview of your page'}
+                </h4>
+                <iframe
+                  title={lang === 'fr' ? 'Aperçu de ta page' : 'Preview of your page'}
+                  sandbox=""
+                  srcDoc={executionResult.preview_html}
+                  className="w-full h-48 rounded-2xl bg-white border border-[var(--color-card-border)]"
+                />
+              </div>
+            )}
 
             {/* Detailed failed tests view if any */}
             {executionResult &&
