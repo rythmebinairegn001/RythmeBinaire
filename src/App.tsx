@@ -14,6 +14,7 @@ import { CourseDetailModal } from './components/public/CourseDetailModal';
 
 // Auth Components
 import { LoginForm } from './components/auth/LoginForm';
+import { AuthLampScene } from './components/auth/AuthLampScene';
 import { RegisterForm } from './components/auth/RegisterForm';
 import { ForgotPasswordForm } from './components/auth/ForgotPasswordForm';
 import { ResetPasswordForm } from './components/auth/ResetPasswordForm';
@@ -110,6 +111,11 @@ export default function App() {
     applyTheme(theme);
   }, [theme]);
 
+  // Langue de la page déclarée au navigateur et aux lecteurs d'écran
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   const handleToggleTheme = () => {
     const nextTheme: ThemeMode = theme === 'light' ? 'dark' : 'light';
     setTheme(nextTheme);
@@ -124,7 +130,15 @@ export default function App() {
       return '';
     }
   });
-  const [currentView, setCurrentView] = useState<AppView>(verifyCode ? 'verify' : 'home');
+  const [currentView, setCurrentView] = useState<AppView>(() => {
+    if (verifyCode) return 'verify';
+    // Liens directs vers les pages légales (ex : depuis la case d'inscription) : /?page=terms ou /?page=privacy
+    try {
+      const page = new URLSearchParams(window.location.search).get('page');
+      if (page === 'terms' || page === 'privacy') return page;
+    } catch { /* ignoré */ }
+    return 'home';
+  });
   // Vrai quand l'utilisateur arrive depuis le lien de confirmation de l'e-mail
   const confirmedFromEmailRef = useRef(false);
   // Code d'un problème de lien e-mail (ex : lien expiré), affiché sur la page de connexion
@@ -578,8 +592,8 @@ export default function App() {
               currentView === 'register' ||
               currentView === 'forgot' ||
               currentView === 'reset') && (
-              <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-                <div className="w-full max-w-md my-auto py-6">
+              <AuthLampScene lang={lang}>
+                <>
                   {currentView === 'login' && (
                     <LoginForm
                       lang={lang}
@@ -629,8 +643,8 @@ export default function App() {
                       }}
                     />
                   )}
-                </div>
-              </div>
+                </>
+              </AuthLampScene>
             )}
 
             {/* 4. STUDENT DASHBOARD (Accessible only to role = 'eleve') */}

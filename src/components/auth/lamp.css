@@ -1,0 +1,56 @@
+
+/* ===== Lampe d'authentification (pages Connexion / Inscription) ===== */
+.lamp-scope {
+  --lamp-h: 45;
+  --lamp-accent: #64748b;
+  position: relative;
+}
+.lamp-scope.lamp-on {
+  --lamp-accent: hsl(var(--lamp-h) 88% 56%);
+}
+/* Lueur d'ambiance derrière la page */
+.lamp-scope::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(55% 50% at 28% 42%, hsl(var(--lamp-h) 90% 55% / 0.16), transparent 70%);
+  transition: opacity 0.35s ease;
+}
+.lamp-scope.lamp-on::before { opacity: 1; }
+.lamp-scope > * { position: relative; }
+
+/* Lampe */
+.lamp-stroke { stroke: var(--lamp-accent); transition: stroke 0.3s ease; }
+.lamp-rim { fill: var(--lamp-accent); fill-opacity: 0.25; transition: fill 0.3s ease; }
+.lamp-on .lamp-rim { fill-opacity: 0.9; }
+.lamp-cone { opacity: 0; transition: opacity 0.35s ease; }
+.lamp-on .lamp-cone { opacity: 1; }
+.lamp-cord:focus { outline: none; }
+.lamp-cord:focus-visible { outline: 2px solid var(--lamp-accent); outline-offset: 4px; border-radius: 6px; }
+
+/* La carte s'adapte à la couleur choisie */
+.lamp-scope.lamp-on .rounded-3xl.border {
+  border-color: hsl(var(--lamp-h) 70% 55% / 0.55);
+  box-shadow: 0 14px 44px -12px hsl(var(--lamp-h) 90% 50% / 0.4);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.lamp-scope.lamp-on button[type='submit'] {
+  background: hsl(var(--lamp-h) 80% 38%);
+  color: #fff;
+  transition: background 0.3s ease;
+}
+.lamp-scope.lamp-on button[type='submit']:hover:not(:disabled) {
+  background: hsl(var(--lamp-h) 80% 32%);
+}
+.lamp-scope.lamp-on input:focus {
+  border-color: var(--lamp-accent);
+  box-shadow: 0 0 0 3px hsl(var(--lamp-h) 90% 55% / 0.25);
+  outline: none;
+}
+
+/* Respecte les personnes qui désactivent les animations */
+@media (prefers-reduced-motion: reduce) {
+  .lamp-scope *, .lamp-scope::before { transition: none !important; }
+}

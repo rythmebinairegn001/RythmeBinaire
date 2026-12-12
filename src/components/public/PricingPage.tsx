@@ -97,7 +97,7 @@ export const PricingPage: React.FC<Props> = ({ lang, onNavigate }) => {
             <option key={c.code} value={c.code}>{fr ? c.fr : c.en}</option>
           ))}
         </select>
-        <span className="w-full text-center text-xs text-slate-500">
+        <span className="w-full text-center text-xs text-slate-600">
           {fr ? 'Prix fixes dans la monnaie de ton pays, sans frais cachés ni conversion.' : 'Fixed prices in your country’s currency, no hidden fees or conversion.'}
         </span>
       </div>
@@ -115,7 +115,7 @@ export const PricingPage: React.FC<Props> = ({ lang, onNavigate }) => {
           <div key={p.id} className={`rounded-3xl p-6 border shadow-sm bg-white flex flex-col ${p.highlight ? 'border-emerald-400 ring-2 ring-emerald-200' : 'border-slate-200'}`}>
             <h2 className="font-display text-lg font-bold text-slate-900">{p.name}</h2>
             <p className="mt-3 text-3xl font-bold font-display text-slate-900">
-              {p.price} <span className="text-sm font-medium text-slate-500">{p.unit}</span>
+              {p.price} <span className="text-sm font-medium text-slate-600">{p.unit}</span>
             </p>
             <ul className="mt-5 space-y-2.5 flex-1">
               {p.features.map((f) => (
@@ -149,7 +149,7 @@ export const PricingPage: React.FC<Props> = ({ lang, onNavigate }) => {
           <li>{fr ? 'Fais le paiement et envoie-nous la confirmation.' : 'Make the payment and send us the confirmation.'}</li>
           <li>{fr ? "Nous activons ton accès complet pour la période payée." : 'We activate your full access for the paid period.'}</li>
         </ol>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-600">
           {fr ? 'Questions : ' : 'Questions: '}
           {CONTACT.email} · {CONTACT.phone}.{' '}
           <button type="button" className="underline hover:text-slate-900" onClick={() => onNavigate('terms')}>

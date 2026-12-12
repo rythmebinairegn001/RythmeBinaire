@@ -387,3 +387,7 @@ html.dark .markdown-content th {
   .cert-print { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border-width: 6px !important; }
   .no-print { display: none !important; }
 }
+
+/* Accessibilité : texte blanc sur fond vert (contraste 3.65 -> 5.5, norme WCAG AA = 4.5) */
+.bg-emerald-600 { background-color: #047857; }
+.bg-emerald-600:hover { background-color: #065f46; }

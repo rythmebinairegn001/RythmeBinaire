@@ -77,12 +77,12 @@ export const HomePage: React.FC<Props> = ({
                 className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-slate-100 hover:bg-slate-200/80 active:scale-95 text-slate-800 font-semibold text-sm transition border border-slate-200 flex items-center justify-center gap-2"
               >
                 <span>{t.home.ctaCatalog}</span>
-                <ChevronRight className="w-4 h-4 text-slate-500" />
+                <ChevronRight className="w-4 h-4 text-slate-600" />
               </button>
             </div>
 
             {/* Micro value badges */}
-            <div className="pt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500 border-t border-slate-100">
+            <div className="pt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-600 border-t border-slate-100">
               <div className="flex items-center gap-2 font-medium">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 <span>{t.home.statTracks}</span>
@@ -270,13 +270,13 @@ export const HomePage: React.FC<Props> = ({
                 <h3 className="font-display text-lg font-bold text-slate-900">
                   {t.home.modeTutorTitle}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   {t.home.modeTutorDesc}
                 </p>
               </div>
             </div>
 
-            <div className="pt-6 mt-6 border-t border-slate-100 text-xs text-slate-400 font-medium">
+            <div className="pt-6 mt-6 border-t border-slate-100 text-xs text-slate-600 font-medium">
               Prochainement disponible
             </div>
           </div>
@@ -300,13 +300,13 @@ export const HomePage: React.FC<Props> = ({
                 <h3 className="font-display text-lg font-bold text-slate-900">
                   {t.home.modeClassTitle}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   {t.home.modeClassDesc}
                 </p>
               </div>
             </div>
 
-            <div className="pt-6 mt-6 border-t border-slate-100 text-xs text-slate-400 font-medium">
+            <div className="pt-6 mt-6 border-t border-slate-100 text-xs text-slate-600 font-medium">
               Prochainement disponible
             </div>
           </div>
@@ -317,7 +317,7 @@ export const HomePage: React.FC<Props> = ({
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div className="space-y-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
               Formations phares
             </span>
             <h2 className="font-display text-2xl font-bold text-slate-900">
@@ -359,7 +359,7 @@ export const HomePage: React.FC<Props> = ({
                   </p>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
                   <span>{course.modules.length} modules</span>
                   <span className="font-semibold text-slate-900">Voir détails →</span>
                 </div>
@@ -410,7 +410,7 @@ export const HomePage: React.FC<Props> = ({
       </section>
 
       {/* MINIMAL PUBLIC FOOTER */}
-      <footer className="border-t border-slate-200/80 pt-10 text-xs text-slate-500 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <footer className="border-t border-slate-200/80 pt-10 text-xs text-slate-600 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="font-display font-bold text-slate-800">
@@ -451,7 +451,7 @@ export const HomePage: React.FC<Props> = ({
             </button>
           </div>
         </div>
-        <p className="mt-4 text-[11px] text-slate-500 flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-1">
+        <p className="mt-4 text-[11px] text-slate-600 flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-1">
           <button type="button" onClick={() => onNavigate('terms')} className="hover:text-slate-900 underline-offset-2 hover:underline">
             {lang === 'fr' ? "Conditions d'utilisation" : 'Terms of use'}
           </button>
@@ -462,7 +462,7 @@ export const HomePage: React.FC<Props> = ({
             {lang === 'fr' ? 'Vérifier un certificat' : 'Verify a certificate'}
           </button>
         </p>
-        <p className="mt-2 text-[11px] text-slate-400 text-center sm:text-left">
+        <p className="mt-2 text-[11px] text-slate-600 text-center sm:text-left">
           Conçu pour l’Afrique de l’Ouest et tous les apprenants francophones et anglophones.
         </p>
       </footer>

@@ -22,6 +22,7 @@ export const RegisterForm: React.FC<Props> = ({ lang, onNavigate, onRegisterSucc
   const [fullName, setFullName] = useState('');
   const [preferredLang, setPreferredLang] = useState<PreferredLanguage>('fr'); // Default 'fr' as requested
   const [adultConfirmed, setAdultConfirmed] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -169,6 +170,15 @@ export const RegisterForm: React.FC<Props> = ({ lang, onNavigate, onRegisterSucc
       return;
     }
 
+    if (!termsAccepted) {
+      setErrorMsg(
+        fr
+          ? "Cochez la case pour accepter les conditions d'utilisation et la politique de confidentialité."
+          : 'Please tick the box to accept the terms of use and the privacy policy.'
+      );
+      return;
+    }
+
     if (!adultConfirmed) {
       setErrorMsg(
         fr
@@ -204,6 +214,8 @@ export const RegisterForm: React.FC<Props> = ({ lang, onNavigate, onRegisterSucc
             role: 'eleve', // strictly eleve
             // Déclaration « 12 ans ou plus » (exigée par la base si supabase/age12.sql est actif)
             age_confirmed_12: true,
+            // Acceptation des conditions et de la politique de confidentialité (date de l'acceptation)
+            terms_accepted_at: new Date().toISOString(),
           },
         },
       });
@@ -518,6 +530,27 @@ export const RegisterForm: React.FC<Props> = ({ lang, onNavigate, onRegisterSucc
               {fr
                 ? "Je confirme avoir 12 ans ou plus. Pour un enfant de moins de 12 ans, un adulte crée son propre compte puis ajoute l'enfant depuis « Famille »."
                 : 'I confirm I am 12 or older. For a child under 12, an adult creates their own account, then adds the child from "Family".'}
+            </span>
+          </label>
+
+          <label className="flex items-start gap-2.5 text-xs text-zinc-600 leading-relaxed cursor-pointer">
+            <input
+              id="chk-accept-terms"
+              type="checkbox"
+              checked={termsAccepted}
+              onChange={(e) => setTermsAccepted(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500"
+            />
+            <span>
+              {fr ? "J'accepte les " : 'I accept the '}
+              <a href="/?page=terms" target="_blank" rel="noopener noreferrer" className="underline font-medium text-emerald-700 hover:text-emerald-800">
+                {fr ? "conditions d'utilisation" : 'terms of use'}
+              </a>
+              {fr ? ' et la ' : ' and the '}
+              <a href="/?page=privacy" target="_blank" rel="noopener noreferrer" className="underline font-medium text-emerald-700 hover:text-emerald-800">
+                {fr ? 'politique de confidentialité' : 'privacy policy'}
+              </a>
+              .
             </span>
           </label>
 

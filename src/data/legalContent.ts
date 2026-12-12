@@ -129,6 +129,10 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
       intro: `Nous collectons le minimum de données nécessaires pour te faire apprendre. Nous ne vendons pas tes données et il n'y a pas de publicité. Dernière mise à jour : ${LEGAL_UPDATED.fr}.`,
       sections: [
         {
+          title: 'Qui est responsable',
+          paragraphs: [`RythmeBinaireGn est édité par Amadou Oury Baldé, à Conakry (Guinée), responsable du traitement de tes données. ${contactFr}`],
+        },
+        {
           title: 'Les données que nous gardons',
           bullets: [
             'Ton compte : adresse e-mail, nom (ou prénom), langue préférée, mot de passe (protégé par notre service d\'authentification, nous ne le voyons pas).',
@@ -145,23 +149,28 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
         {
           title: 'Avec qui nous les partageons',
           bullets: [
-            'Nos prestataires techniques : Supabase (base de données et connexion) et Vercel (hébergement du site). Ils traitent les données uniquement pour faire fonctionner le service.',
-            "Le tuteur IA : quand tu demandes un indice, ton code, la consigne de l'exercice et la dernière sortie de ton programme sont envoyés à un service d'intelligence artificielle (Anthropic) pour produire l'indice. Ton nom et ton e-mail ne sont pas envoyés.",
+            'Nos prestataires techniques : Supabase (base de données et connexion) et Vercel (hébergement du site). Ils traitent les données uniquement pour faire fonctionner le service. Ces prestataires peuvent stocker les données hors de Guinée (Europe, États-Unis).',
+            "Les bibliothèques de l'éditeur de code : pour exécuter ton code dans le navigateur (Python, SQL), ton navigateur télécharge des outils publics depuis le réseau jsDelivr. Comme pour tout téléchargement sur internet, jsDelivr voit alors ton adresse IP. Nous n'y envoyons ni ton code ni tes données.",
+            "Le tuteur IA : quand tu demandes un indice, ton code, la consigne de l'exercice et la dernière sortie de ton programme sont envoyés à un service d'intelligence artificielle tiers (Google Gemini ou Groq, selon la disponibilité) pour produire l'indice. Ton nom et ton e-mail ne sont pas envoyés.",
+            "Mansara AI (l'assistant de discussion) : les questions que tu lui poses, ses réponses et le contexte de la page où tu te trouves sont envoyés au même type de service d'IA tiers, et enregistrés avec ton compte pour que l'assistant garde le fil de la conversation. Seule l'administration peut les lire. Ne lui donne jamais de mot de passe ni d'information personnelle sensible.",
             'Pour un enfant, l\'adulte responsable peut voir sa progression, le suspendre ou supprimer son compte.',
             "Nous ne communiquons tes données à personne d'autre, sauf si la loi l'exige.",
           ],
         },
         {
           title: 'Stockage dans ton navigateur',
-          paragraphs: ['Nous utilisons le stockage de ton navigateur uniquement pour ce qui est nécessaire : garder ta session ouverte, ta langue et ton thème (clair/sombre). Pas de pistage publicitaire.'],
+          paragraphs: ['Nous utilisons le stockage de ton navigateur uniquement pour ce qui est nécessaire : garder ta session ouverte, ta langue et ton thème (clair/sombre), ton brouillon de code et ta progression hors connexion. Pas de cookie publicitaire, pas de pistage publicitaire. Les polices de caractères sont hébergées sur notre propre site : aucune police n\'est téléchargée chez Google.'],
         },
         {
           title: 'Combien de temps',
-          paragraphs: ['Tant que ton compte existe. Si ton compte est supprimé (sur ta demande, ou par l\'adulte pour un enfant), ta progression et tes données associées sont supprimées.'],
+          paragraphs: [
+            'Tant que ton compte existe. Si ton compte est supprimé (sur ta demande, ou par l\'adulte pour un enfant), ta progression et tes données associées sont supprimées.',
+            'Les statistiques de visite anonymes sont gardées au maximum 13 mois. Les conversations avec Mansara AI sont gardées au maximum 12 mois, sauf si tu les supprimes avant en nous le demandant.',
+          ],
         },
         {
           title: 'Tes droits',
-          paragraphs: ["Tu peux demander à voir, corriger ou supprimer tes données à tout moment. Pour un enfant, c'est l'adulte responsable qui fait la demande. " + contactFr],
+          paragraphs: ["Tu peux demander à voir, corriger ou supprimer tes données à tout moment. Pour un enfant, c'est l'adulte responsable qui fait la demande. Nous répondons dans un délai raisonnable (en général sous 30 jours). " + contactFr],
         },
         {
           title: 'Sécurité',
@@ -173,6 +182,10 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
       title: 'Privacy policy',
       intro: `We collect the minimum data needed for you to learn. We do not sell your data and there is no advertising. Last updated: ${LEGAL_UPDATED.en}.`,
       sections: [
+        {
+          title: 'Who is responsible',
+          paragraphs: [`RythmeBinaireGn is published by Amadou Oury Baldé, in Conakry (Guinea), who is responsible for processing your data. ${contactEn}`],
+        },
         {
           title: 'The data we keep',
           bullets: [
@@ -190,23 +203,28 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
         {
           title: 'Who we share it with',
           bullets: [
-            'Our technical providers: Supabase (database and sign-in) and Vercel (site hosting). They process data only to run the service.',
-            'The AI tutor: when you ask for a hint, your code, the exercise instructions and the last output of your program are sent to an artificial intelligence service (Anthropic) to produce the hint. Your name and email are not sent.',
+            'Our technical providers: Supabase (database and sign-in) and Vercel (site hosting). They process data only to run the service. They may store data outside Guinea (Europe, United States).',
+            'Code editor libraries: to run your code in the browser (Python, SQL), your browser downloads public tools from the jsDelivr network. As with any download on the internet, jsDelivr then sees your IP address. We send it neither your code nor your data.',
+            'The AI tutor: when you ask for a hint, your code, the exercise instructions and the last output of your program are sent to a third-party artificial intelligence service (Google Gemini or Groq, depending on availability) to produce the hint. Your name and email are not sent.',
+            'Mansara AI (the chat assistant): the questions you ask, its answers and the context of the page you are on are sent to the same kind of third-party AI service, and saved with your account so the assistant can follow the conversation. Only the administration can read them. Never give it a password or sensitive personal information.',
             'For a child, the responsible adult can see their progress, suspend them or delete their account.',
             'We share your data with no one else, unless the law requires it.',
           ],
         },
         {
           title: 'Storage in your browser',
-          paragraphs: ['We use your browser storage only for what is necessary: keeping you signed in, your language and your theme (light/dark). No advertising tracking.'],
+          paragraphs: ['We use your browser storage only for what is necessary: keeping you signed in, your language, your theme (light/dark), your code draft and your offline progress. No advertising cookies, no advertising tracking. Fonts are hosted on our own site: no font is downloaded from Google.'],
         },
         {
           title: 'How long',
-          paragraphs: ['As long as your account exists. If your account is deleted (at your request, or by the adult for a child), your progress and related data are deleted.'],
+          paragraphs: [
+            'As long as your account exists. If your account is deleted (at your request, or by the adult for a child), your progress and related data are deleted.',
+            'Anonymous visit statistics are kept for 13 months at most. Conversations with Mansara AI are kept for 12 months at most, unless you ask us to delete them sooner.',
+          ],
         },
         {
           title: 'Your rights',
-          paragraphs: ['You may ask to see, correct or delete your data at any time. For a child, the responsible adult makes the request. ' + contactEn],
+          paragraphs: ['You may ask to see, correct or delete your data at any time. For a child, the responsible adult makes the request. We reply within a reasonable time (usually within 30 days). ' + contactEn],
         },
         {
           title: 'Security',

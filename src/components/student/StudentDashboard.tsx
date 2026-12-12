@@ -29,6 +29,7 @@ import { PathsSection } from './PathsSection';
 import { TutoringPanel } from './TutoringPanel';
 import { NotificationsPanel } from './NotificationsPanel';
 import { OfflinePanel } from './OfflinePanel';
+import { AccountPanel } from './AccountPanel';
 import { MansaraAiCard } from './MansaraAiCard';
 
 interface Props {
@@ -177,6 +178,8 @@ export const StudentDashboard: React.FC<Props> = ({
       <NotificationsPanel userId={user.id} lang={lang} hasEmail={!isChildAccount} />
 
       <OfflinePanel lang={lang} />
+
+      {!isChildAccount && <AccountPanel userId={user.id} lang={lang} />}
 
       {/* 1b. Série de jours et badges */}
       <ProgressionPanel

@@ -16,7 +16,7 @@ export const CONTACT = {
   whatsapp: '224627998679',
 };
 
-export const LEGAL_UPDATED = { fr: '14 octobre 2026', en: 'October 14, 2026' };
+export const LEGAL_UPDATED = { fr: '12 décembre 2026', en: 'December 12, 2026' };
 
 /** « 50 000 GNF » */
 export function gnf(n: number): string {

@@ -39,7 +39,7 @@ export const LegalPage: React.FC<Props> = ({ kind, lang, onNavigate }) => {
           )}
         </section>
       ))}
-      <p className="pt-4 border-t border-slate-200 text-xs text-slate-500">
+      <p className="pt-4 border-t border-slate-200 text-xs text-slate-600">
         <button type="button" className="underline hover:text-slate-900" onClick={() => onNavigate(other)}>
           {otherLabel}
         </button>
