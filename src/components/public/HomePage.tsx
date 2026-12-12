@@ -1,5 +1,6 @@
-import { trackInfo } from '../../lib/tracks';
-import React from 'react';
+import { trackInfo, TRACKS } from '../../lib/tracks';
+import React, { useState } from 'react';
+import './home.css';
 import {
   Code2,
   Globe2,
@@ -15,6 +16,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { PreferredLanguage, CourseTrack } from '../../types/database';
+import { ProjectArt, PROJECTS } from './homeProjects';
 import { getTranslation } from '../../lib/i18n';
 import { PublicCourseItem } from '../../data/coursesData';
 
@@ -32,23 +34,41 @@ export const HomePage: React.FC<Props> = ({
   featuredCourses,
 }) => {
   const t = getTranslation(lang);
+  const fr = lang === 'fr';
+  // Filtre des formations phares (« Tout » ou un parcours présent dans la liste)
+  const [trackFilter, setTrackFilter] = useState<'all' | CourseTrack>('all');
+  const availableTracks = TRACKS.filter((tr) => featuredCourses.some((c) => c.track === tr.id));
+  const shownCourses = featuredCourses
+    .filter((c) => trackFilter === 'all' || c.track === trackFilter)
+    .slice(0, 3);
+
+  const openProject = (courseId: string, track: CourseTrack) => {
+    const course = featuredCourses.find((c) => c.id === courseId);
+    if (course) onSelectCourse(course);
+    else onNavigate('catalog', track);
+  };
 
   return (
     <div id="home-page" className="w-full space-y-16 sm:space-y-24 pb-16">
       {/* HERO SECTION */}
       <section className="relative overflow-hidden pt-10 sm:pt-16 pb-12 sm:pb-20 border-b border-slate-200/80 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Lueur douce (décor, ignorée par les lecteurs d'écran) */}
+        <div className="rb-hero-glow" aria-hidden="true" />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto text-center space-y-6">
-            {/* Pilot Phase Pill */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold tracking-wide shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+            {/* Pastille « Nouveau » avec point vert */}
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold tracking-wide shadow-2xs">
+              <span className="rb-dot" aria-hidden="true" />
+              <span className="font-bold uppercase tracking-wider">{fr ? 'Nouveau' : 'New'}</span>
+              <span className="w-px h-3 bg-emerald-300" aria-hidden="true" />
               <span>{t.home.heroBadge}</span>
             </div>
 
-            {/* Hero Main Heading with Space Grotesk */}
+            {/* Titre en deux tons : phrase forte + fin de phrase en gris */}
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 leading-[1.15]">
               {t.home.heroTitlePrefix}{' '}
-              <span className="text-blue-900 block mt-1">
+              <span className="text-slate-500 block mt-1">
                 {t.home.heroTitleHighlight}
               </span>
             </h1>
@@ -58,28 +78,48 @@ export const HomePage: React.FC<Props> = ({
               {t.home.heroSubtitle}
             </p>
 
-            {/* Prominent CTAs */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            {/* Un seul bouton principal */}
+            <div className="pt-2 flex justify-center">
               <button
                 id="hero-btn-register"
                 type="button"
                 onClick={() => onNavigate('register')}
-                className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-semibold text-sm transition shadow-lg shadow-slate-900/10 flex items-center justify-center gap-2.5"
+                className="rb-cta"
               >
                 <span>{t.home.ctaRegister}</span>
-                <ArrowRight className="w-4 h-4 text-emerald-400" />
+                <span className="rb-cta-arrow" aria-hidden="true">
+                  <ArrowRight className="w-4 h-4" />
+                </span>
               </button>
+            </div>
 
+            {/* Liens discrets pour les autres publics */}
+            <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5">
+              <button
+                id="hero-link-parent"
+                type="button"
+                onClick={() => onNavigate('register')}
+                className="rb-sublink"
+              >
+                {fr ? 'Tu es parent ? Suis ton enfant' : 'Are you a parent? Follow your child'}
+              </button>
+              <button
+                id="hero-link-school"
+                type="button"
+                onClick={() => onNavigate('pricing')}
+                className="rb-sublink"
+              >
+                {fr ? 'École ou professeur ? Voir l\u2019offre établissements' : 'School or teacher? See the schools offer'}
+              </button>
               <button
                 id="hero-btn-catalog"
                 type="button"
                 onClick={() => onNavigate('catalog')}
-                className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-slate-100 hover:bg-slate-200/80 active:scale-95 text-slate-800 font-semibold text-sm transition border border-slate-200 flex items-center justify-center gap-2"
+                className="rb-sublink"
               >
-                <span>{t.home.ctaCatalog}</span>
-                <ChevronRight className="w-4 h-4 text-slate-600" />
+                {t.home.ctaCatalog}
               </button>
-            </div>
+            </p>
 
             {/* Micro value badges */}
             <div className="pt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-600 border-t border-slate-100">
@@ -205,6 +245,52 @@ export const HomePage: React.FC<Props> = ({
               </button>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* SECTION 1 bis : CE QUE TU VAS CONSTRUIRE (illustrations légères en SVG, sans image ni vidéo) */}
+      <section id="home-projects" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2.5">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            {fr ? 'Ce que tu vas construire' : "What you'll build"}
+          </h2>
+          <p className="text-sm text-slate-600">
+            {fr
+              ? 'Des projets concrets, à ton rythme. Chacun mène à quelque chose que tu peux montrer.'
+              : 'Hands-on projects, at your own pace. Each one ends with something you can show.'}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {PROJECTS.map((p) => {
+            const info = trackInfo(p.track);
+            return (
+              <button
+                key={p.id}
+                id={`project-card-${p.id}`}
+                type="button"
+                onClick={() => openProject(p.courseId, p.track)}
+                className="rb-proj"
+              >
+                <div className="rb-proj-art" aria-hidden="true">
+                  <ProjectArt kind={p.id} />
+                </div>
+                <div className="p-5 space-y-2 flex-1">
+                  <span
+                    className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${info.badge}`}
+                  >
+                    {fr ? info.fr : info.en}
+                  </span>
+                  <h3 className="font-display text-base font-bold text-slate-900">
+                    {fr ? p.titleFr : p.titleEn}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {fr ? p.descFr : p.descEn}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -335,8 +421,33 @@ export const HomePage: React.FC<Props> = ({
           </button>
         </div>
 
+        {/* Filtres en pilules */}
+        <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label={fr ? 'Filtrer par parcours' : 'Filter by track'}>
+          <button
+            type="button"
+            id="home-filter-all"
+            className="rb-pill"
+            aria-pressed={trackFilter === 'all'}
+            onClick={() => setTrackFilter('all')}
+          >
+            {fr ? 'Tout' : 'All'}
+          </button>
+          {availableTracks.map((tr) => (
+            <button
+              key={tr.id}
+              type="button"
+              id={`home-filter-${tr.id}`}
+              className="rb-pill"
+              aria-pressed={trackFilter === tr.id}
+              onClick={() => setTrackFilter(tr.id)}
+            >
+              {fr ? tr.fr : tr.en}
+            </button>
+          ))}
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {featuredCourses.slice(0, 3).map((course) => {
+          {shownCourses.map((course) => {
             const translation = course.translations[lang] || course.translations.fr;
             const tr = trackInfo(course.track);
             return (

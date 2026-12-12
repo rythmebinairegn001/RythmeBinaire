@@ -1,0 +1,142 @@
+/*
+ * Page d'accueil — styles légers (pas d'image, pas de vidéo).
+ * Tout passe par les variables de thème (--color-*) : clair et sombre fonctionnent sans règle en plus.
+ */
+
+/* Lueur douce derrière le titre (rappelle la lampe de la page de connexion) */
+.rb-hero-glow {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 520px;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(60% 60% at 50% 0%, rgba(16, 185, 129, 0.16), transparent 72%),
+    radial-gradient(38% 42% at 82% 8%, rgba(184, 134, 11, 0.1), transparent 72%);
+}
+html.dark .rb-hero-glow {
+  background:
+    radial-gradient(60% 60% at 50% 0%, rgba(62, 207, 110, 0.22), transparent 72%),
+    radial-gradient(38% 42% at 82% 8%, rgba(245, 199, 68, 0.12), transparent 72%);
+}
+
+/* Point vert « Nouveau » qui pulse doucement */
+.rb-dot {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #10b981;
+}
+.rb-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: rb-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes rb-ping {
+  75%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* Bouton principal unique : texte + flèche dans un rond */
+.rb-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.45rem 0.45rem 0.45rem 1.6rem;
+  border-radius: 9999px;
+  background: #0f172a;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.5);
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.rb-cta:hover { background: #1e293b; }
+.rb-cta:active { transform: scale(0.97); }
+.rb-cta:focus-visible { outline: 3px solid #10b981; outline-offset: 3px; }
+.rb-cta-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 9999px;
+  background: #fff;
+  color: #0f172a;
+  transition: transform 0.2s ease;
+}
+.rb-cta:hover .rb-cta-arrow { transform: translateX(2px); }
+html.dark .rb-cta {
+  background: #f4f1e9;
+  color: #0b1b2b;
+  box-shadow: 0 12px 32px -12px rgba(62, 207, 110, 0.4);
+}
+html.dark .rb-cta:hover { background: #fff; }
+html.dark .rb-cta-arrow { background: #0b1b2b; color: #3ecf6e; }
+
+/* Liens discrets sous le bouton (parents / écoles) */
+.rb-sublink {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-border);
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+.rb-sublink:hover {
+  color: var(--color-text-main);
+  text-decoration-color: currentColor;
+}
+.rb-sublink:focus-visible { outline: 2px solid #10b981; outline-offset: 3px; border-radius: 4px; }
+
+/* Filtres en pilules */
+.rb-pill {
+  padding: 0.4rem 0.95rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  color: var(--color-text-muted);
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.rb-pill:hover { color: var(--color-text-main); border-color: var(--color-text-subtle); }
+.rb-pill[aria-pressed='true'] {
+  background: var(--color-text-main);
+  border-color: var(--color-text-main);
+  color: var(--color-bg-app);
+}
+.rb-pill:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
+
+/* Cartes « Ce que tu vas construire » */
+.rb-proj {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.rb-proj:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-text-subtle);
+  box-shadow: 0 14px 30px -18px rgba(15, 23, 42, 0.35);
+}
+.rb-proj:focus-visible { outline: 3px solid #10b981; outline-offset: 3px; }
+.rb-proj-art {
+  background: var(--color-bg-card-subtle);
+  border-bottom: 1px solid var(--color-border);
+}
+.rb-proj-art svg { display: block; width: 100%; height: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-dot::after { animation: none; opacity: 0; }
+  .rb-cta, .rb-cta-arrow, .rb-proj { transition: none; }
+  .rb-cta:hover .rb-cta-arrow, .rb-proj:hover { transform: none; }
+}
