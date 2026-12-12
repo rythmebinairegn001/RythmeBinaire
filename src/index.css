@@ -391,3 +391,73 @@ html.dark .markdown-content th {
 /* Accessibilité : texte blanc sur fond vert (contraste 3.65 -> 5.5, norme WCAG AA = 4.5) */
 .bg-emerald-600 { background-color: #047857; }
 .bg-emerald-600:hover { background-color: #065f46; }
+
+/* Mode sombre : variantes à opacité des fonds clairs (sélecteur de langue, cartes de chat, etc.) */
+html.dark {
+  .bg-emerald-50\/70,
+  .bg-emerald-50\/60 {
+    background-color: var(--color-accent-vert-bg) !important;
+  }
+  .bg-zinc-50\/50,
+  .bg-zinc-100\/80 {
+    background-color: var(--color-bg-card-subtle) !important;
+  }
+  .bg-indigo-50\/60 {
+    background-color: rgba(129, 140, 248, 0.12) !important;
+  }
+  .hover\:bg-zinc-100:hover,
+  .hover\:bg-emerald-100\/80:hover,
+  .hover\:bg-blue-100\/80:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+  }
+}
+
+/* Mode sombre : fonds pâles restants -> teintes sombres, et textes colorés -> versions claires lisibles
+   (avant : texte rouge/violet/indigo foncé sur fond sombre = contraste ~2.5, norme WCAG AA = 4.5) */
+html.dark {
+  .bg-amber-100 { background-color: rgba(245, 199, 68, 0.16) !important; }
+  .bg-emerald-100 { background-color: rgba(62, 207, 110, 0.16) !important; }
+  .bg-blue-100,
+  .bg-sky-50,
+  .bg-sky-100 { background-color: rgba(78, 163, 230, 0.14) !important; }
+  .bg-indigo-50,
+  .bg-indigo-100 { background-color: rgba(129, 140, 248, 0.14) !important; }
+  .bg-orange-50 { background-color: rgba(251, 146, 60, 0.12) !important; }
+  .bg-purple-50,
+  .bg-violet-50 { background-color: rgba(168, 85, 247, 0.14) !important; }
+  .bg-red-50,
+  .bg-red-100,
+  .bg-rose-50 { background-color: rgba(248, 113, 113, 0.12) !important; }
+  .bg-slate-200,
+  .bg-slate-200\/60,
+  .bg-zinc-200 { background-color: rgba(148, 163, 184, 0.22) !important; }
+
+  .hover\:bg-amber-100:hover,
+  .hover\:bg-amber-50:hover,
+  .hover\:bg-emerald-100:hover,
+  .hover\:bg-emerald-50:hover,
+  .hover\:bg-purple-100:hover,
+  .hover\:bg-purple-50:hover,
+  .hover\:bg-red-50:hover,
+  .hover\:bg-sky-100:hover,
+  .hover\:bg-slate-100:hover,
+  .hover\:bg-slate-200:hover,
+  .hover\:bg-slate-200\/80:hover,
+  .hover\:bg-slate-50:hover,
+  .hover\:bg-zinc-200:hover,
+  .hover\:bg-zinc-50:hover { background-color: rgba(255, 255, 255, 0.08) !important; }
+
+  .text-red-500, .text-red-600, .text-red-700, .text-red-800 { color: #fca5a5 !important; }
+  .text-rose-700, .text-rose-800 { color: #fda4af !important; }
+  .text-purple-500, .text-purple-600, .text-purple-700 { color: #d8b4fe !important; }
+  .text-indigo-600, .text-indigo-700, .text-indigo-800, .text-indigo-900, .text-indigo-950 { color: #a5b4fc !important; }
+  .text-sky-700, .text-sky-800, .text-sky-900 { color: #7dd3fc !important; }
+  .text-orange-600, .text-orange-700, .text-orange-800 { color: #fdba74 !important; }
+  .text-violet-800 { color: #c4b5fd !important; }
+}
+
+/* Mode clair : deux rouges/oranges un peu pâles sur fond blanc (contraste 3.6-3.8 -> plus de 5) */
+html:not(.dark) {
+  .text-red-500 { color: #b91c1c; }
+  .text-orange-600 { color: #c2410c; }
+}

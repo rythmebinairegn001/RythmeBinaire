@@ -115,7 +115,7 @@ export const CourseCatalogPage: React.FC<Props> = ({
 
         {/* Level Filters */}
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
-          <span className="text-slate-400 font-medium pl-1">
+          <span className="text-slate-600 font-medium pl-1">
             Niveau :
           </span>
           {[
@@ -139,7 +139,7 @@ export const CourseCatalogPage: React.FC<Props> = ({
             </button>
           ))}
 
-          <span className="ml-auto text-xs text-slate-400 font-medium pr-1">
+          <span className="ml-auto text-xs text-slate-600 font-medium pr-1">
             {filteredCourses.length} {filteredCourses.length > 1 ? 'cours disponibles' : 'cours disponible'}
           </span>
         </div>
