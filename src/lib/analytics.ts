@@ -72,6 +72,19 @@ function stored(storage: 'local' | 'session', key: string): string {
   }
 }
 
+/** Le visiteur a-t-il refusé les statistiques de visite ? */
+export function isStatsOptedOut(): boolean {
+  try { return localStorage.getItem(OPTOUT_KEY) === '1'; } catch { return false; }
+}
+
+/** Refuser (true) ou réaccepter (false) les statistiques de visite sur cet appareil. */
+export function setStatsOptOut(optOut: boolean): void {
+  try {
+    if (optOut) localStorage.setItem(OPTOUT_KEY, '1');
+    else localStorage.removeItem(OPTOUT_KEY);
+  } catch { /* ignoré */ }
+}
+
 /** Vrai quand le suivi est coupé. */
 export function isTrackingDisabled(): boolean {
   try {

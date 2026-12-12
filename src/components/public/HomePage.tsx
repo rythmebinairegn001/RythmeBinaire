@@ -458,6 +458,12 @@ export const HomePage: React.FC<Props> = ({
           <button type="button" onClick={() => onNavigate('privacy')} className="hover:text-slate-900 underline-offset-2 hover:underline">
             {lang === 'fr' ? 'Confidentialité' : 'Privacy'}
           </button>
+          <button type="button" onClick={() => onNavigate('refund')} className="hover:text-slate-900 underline-offset-2 hover:underline">
+            {lang === 'fr' ? 'Remboursement' : 'Refunds'}
+          </button>
+          <button type="button" onClick={() => onNavigate('legal')} className="hover:text-slate-900 underline-offset-2 hover:underline">
+            {lang === 'fr' ? 'Mentions légales' : 'Legal notice'}
+          </button>
           <button type="button" onClick={() => onNavigate('verify')} className="hover:text-slate-900 underline-offset-2 hover:underline">
             {lang === 'fr' ? 'Vérifier un certificat' : 'Verify a certificate'}
           </button>

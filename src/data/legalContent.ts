@@ -11,7 +11,7 @@ export interface LegalDoc {
   sections: LegalSection[];
 }
 type Lang = 'fr' | 'en';
-type Kind = 'terms' | 'privacy';
+type Kind = 'terms' | 'privacy' | 'legal' | 'refund';
 
 const contactFr = `Écris-nous à ${CONTACT.email} ou par WhatsApp au ${CONTACT.phone}.`;
 const contactEn = `Write to us at ${CONTACT.email} or on WhatsApp at ${CONTACT.phone}.`;
@@ -37,7 +37,7 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
             "Certaines leçons sont en accès libre (« Découverte »). L'accès complet à tous les cours peut être payant ou offert par RythmeBinaireGn.",
             `Tarifs indicatifs : ${gnf(PRICING.individualPerMonth)} par mois pour un apprenant individuel ; ${gnf(PRICING.schoolPerStudentPerMonth)} par élève et par mois pour une école, à partir de ${PRICING.schoolMinStudents} élèves, facturé à l'école. Les tarifs en vigueur sont ceux affichés sur la page Tarifs, où chaque pays a son prix fixe dans sa monnaie.`,
             "Le paiement se fait pour l'instant par Mobile Money (Orange Money). Ton accès est activé par notre équipe après confirmation du paiement, pour la période payée. Il n'y a pas de renouvellement automatique : à la fin de la période, l'accès complet s'arrête tant qu'un nouveau paiement n'est pas fait.",
-            "Si ton accès n'est pas activé après un paiement confirmé, contacte-nous : nous corrigeons la situation ou nous te remboursons.",
+            "Si ton accès n'est pas activé après un paiement confirmé, contacte-nous : nous corrigeons la situation ou nous te remboursons. Les détails sont dans la politique de remboursement.",
           ],
         },
         {
@@ -90,7 +90,7 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
             'Some lessons are freely accessible ("Discovery"). Full access to all courses may be paid, or granted free of charge by RythmeBinaireGn.',
             `Indicative prices: ${gnf(PRICING.individualPerMonth)} per month for an individual learner; ${gnf(PRICING.schoolPerStudentPerMonth)} per student per month for a school, from ${PRICING.schoolMinStudents} students, invoiced to the school. The prices in force are those shown on the Pricing page, where each country has a fixed price in its own currency.`,
             'Payment is currently made by Mobile Money (Orange Money). Our team activates your access after confirming the payment, for the paid period. There is no automatic renewal: at the end of the period, full access stops until a new payment is made.',
-            'If your access is not activated after a confirmed payment, contact us: we will fix it or refund you.',
+            'If your access is not activated after a confirmed payment, contact us: we will fix it or refund you. Details are in the refund policy.',
           ],
         },
         {
@@ -139,7 +139,7 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
             'Ton apprentissage : cours suivis, leçons terminées, code que tu soumets dans les exercices, résultats des tests et indices demandés.',
             'Pour un enfant de moins de 12 ans : seulement un prénom, un identifiant de connexion et un mot de passe choisis par l\'adulte. Nous ne demandons ni âge, ni e-mail, ni téléphone pour l\'enfant.',
             'Pour les paiements : nous notons qu\'un paiement a été reçu (montant, période, référence). Nous ne conservons aucun numéro de carte ; le paiement se fait via Mobile Money.',
-            "Statistiques de visite anonymes : nous comptons les pages vues et quelques actions (inscription, connexion, début et fin d'un cours) avec un numéro aléatoire stocké dans ton navigateur. Ce numéro n'est lié ni à ton nom, ni à ton e-mail, ni à ton compte, et nous n'utilisons pas ton adresse IP. Tu peux refuser avec le réglage « Ne pas me suivre » (Do Not Track) de ton navigateur.",
+            "Statistiques de visite anonymes : nous comptons les pages vues et quelques actions (inscription, connexion, début et fin d'un cours) avec un numéro aléatoire stocké dans ton navigateur. Ce numéro n'est lié ni à ton nom, ni à ton e-mail, ni à ton compte, et nous n'utilisons pas ton adresse IP. Tu peux les refuser avec le bouton « Refuser les statistiques » en bas de cette page, ou avec le réglage « Ne pas me suivre » (Do Not Track) de ton navigateur.",
           ],
         },
         {
@@ -193,7 +193,7 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
             'Your learning: courses followed, completed lessons, code you submit in exercises, test results and hints requested.',
             'For a child under 12: only a first name, a login username and a password chosen by the adult. We do not ask for age, email or phone number for the child.',
             'For payments: we record that a payment was received (amount, period, reference). We keep no card numbers; payment is made through Mobile Money.',
-            'Anonymous visit statistics: we count page views and a few actions (sign-up, login, starting and finishing a course) using a random number stored in your browser. This number is not linked to your name, e-mail or account, and we do not use your IP address. You can opt out with your browser\'s "Do Not Track" setting.',
+            'Anonymous visit statistics: we count page views and a few actions (sign-up, login, starting and finishing a course) using a random number stored in your browser. This number is not linked to your name, e-mail or account, and we do not use your IP address. You can decline them with the "Decline statistics" button at the bottom of this page, or with your browser\'s "Do Not Track" setting.',
           ],
         },
         {
@@ -229,6 +229,158 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
         {
           title: 'Security',
           paragraphs: ['Connections are encrypted, access to data is limited by strict rules (each student only sees their own data) and only the administrator can manage access. No system is perfect: if you think an account is compromised, tell us right away.'],
+        },
+      ],
+    },
+  },
+  legal: {
+    fr: {
+      title: 'Mentions légales',
+      intro: `Informations sur l'éditeur et l'hébergement du site RythmeBinaireGn. Dernière mise à jour : ${LEGAL_UPDATED.fr}.`,
+      sections: [
+        {
+          title: 'Éditeur du site',
+          paragraphs: [
+            `RythmeBinaireGn est édité à titre personnel par Amadou Oury Baldé, fondateur du projet, domicilié à Conakry (Guinée). Directeur de la publication : Amadou Oury Baldé.`,
+            contactFr,
+          ],
+        },
+        {
+          title: 'Hébergement',
+          bullets: [
+            'Site web : Vercel Inc. (États-Unis) — vercel.com.',
+            'Base de données et connexion : Supabase (États-Unis / Singapour) — supabase.com.',
+            "Les adresses complètes de ces sociétés figurent sur leurs sites officiels.",
+          ],
+        },
+        {
+          title: 'Propriété intellectuelle',
+          paragraphs: [
+            "Les cours, exercices, textes, logos et le code du site appartiennent à RythmeBinaireGn, sauf mention contraire. Toute reproduction ou revente sans accord écrit est interdite. Le code que tu écris toi-même dans les exercices reste le tien.",
+          ],
+        },
+        {
+          title: 'Données personnelles',
+          paragraphs: ["Tout est expliqué dans la politique de confidentialité. Pour exercer tes droits, utilise le contact ci-dessus."],
+        },
+        {
+          title: 'Signaler un contenu',
+          paragraphs: ["Si tu penses qu'un contenu du site est illicite ou porte atteinte à tes droits, écris-nous en précisant la page concernée : nous l'examinons rapidement."],
+        },
+      ],
+    },
+    en: {
+      title: 'Legal notice',
+      intro: `Information about the publisher and hosting of the RythmeBinaireGn site. Last updated: ${LEGAL_UPDATED.en}.`,
+      sections: [
+        {
+          title: 'Site publisher',
+          paragraphs: [
+            'RythmeBinaireGn is published in a personal capacity by Amadou Oury Baldé, founder of the project, based in Conakry (Guinea). Publication director: Amadou Oury Baldé.',
+            contactEn,
+          ],
+        },
+        {
+          title: 'Hosting',
+          bullets: [
+            'Website: Vercel Inc. (United States) — vercel.com.',
+            'Database and sign-in: Supabase (United States / Singapore) — supabase.com.',
+            'Full addresses of these companies are on their official websites.',
+          ],
+        },
+        {
+          title: 'Intellectual property',
+          paragraphs: [
+            'Courses, exercises, texts, logos and the site code belong to RythmeBinaireGn unless stated otherwise. Any reproduction or resale without written permission is forbidden. The code you write yourself in exercises remains yours.',
+          ],
+        },
+        {
+          title: 'Personal data',
+          paragraphs: ['Everything is explained in the privacy policy. To exercise your rights, use the contact above.'],
+        },
+        {
+          title: 'Report content',
+          paragraphs: ['If you believe content on the site is unlawful or infringes your rights, write to us stating the page concerned: we will review it quickly.'],
+        },
+      ],
+    },
+  },
+  refund: {
+    fr: {
+      title: 'Politique de remboursement',
+      intro: `Nous voulons que tu paies uniquement pour un accès qui fonctionne. Voici dans quels cas nous remboursons et comment faire la demande. Dernière mise à jour : ${LEGAL_UPDATED.fr}.`,
+      sections: [
+        {
+          title: 'Quand nous remboursons',
+          bullets: [
+            "Ton accès n'est pas activé dans les 48 heures après un paiement confirmé et nous ne parvenons pas à le corriger : remboursement complet.",
+            'Tu as payé deux fois la même période : nous remboursons le paiement en double.',
+            "Tu changes d'avis : tu peux demander un remboursement complet dans les 7 jours qui suivent ton paiement, sans avoir à te justifier, tant qu'aucun certificat ne t'a été délivré.",
+            "Un problème technique de notre côté t'empêche d'utiliser la plateforme pendant une longue période : remboursement au prorata de la période perdue.",
+          ],
+        },
+        {
+          title: 'Quand nous ne remboursons pas',
+          paragraphs: ["Passé 7 jours, la période déjà commencée n'est pas remboursée, sauf en cas de problème technique de notre part (voir ci-dessus). Il n'y a pas de renouvellement automatique : tu ne seras jamais débité sans l'avoir demandé."],
+        },
+        {
+          title: 'Comment faire la demande',
+          paragraphs: [
+            `Écris-nous avec ton nom, ton adresse e-mail de compte, la date du paiement et sa référence Mobile Money. ${contactFr}`,
+          ],
+        },
+        {
+          title: 'Comment et quand tu es remboursé',
+          paragraphs: [
+            "Nous remboursons par Mobile Money (Orange Money), sur le numéro qui a servi au paiement, dans un délai de 7 jours ouvrés après l'acceptation de ta demande. Les frais éventuels de l'opérateur ne sont pas à ta charge pour un remboursement dû à une erreur de notre part.",
+            "Après un remboursement, l'accès payant correspondant est arrêté.",
+          ],
+        },
+        {
+          title: 'Écoles et institutions',
+          paragraphs: ["Pour une école, les conditions de remboursement sont celles convenues avec elle à la facturation."],
+        },
+        {
+          title: 'Tes droits légaux',
+          paragraphs: ["Si la loi de ton pays te donne des droits plus étendus (par exemple un droit de rétractation plus long), ils s'appliquent et cette politique ne les limite pas."],
+        },
+      ],
+    },
+    en: {
+      title: 'Refund policy',
+      intro: `We want you to pay only for access that works. Here is when we refund and how to ask. Last updated: ${LEGAL_UPDATED.en}.`,
+      sections: [
+        {
+          title: 'When we refund',
+          bullets: [
+            'Your access is not activated within 48 hours of a confirmed payment and we cannot fix it: full refund.',
+            'You paid twice for the same period: we refund the duplicate payment.',
+            'You change your mind: you can ask for a full refund within 7 days of your payment, without giving a reason, as long as no certificate has been issued to you.',
+            'A technical problem on our side prevents you from using the platform for a long period: refund pro rata for the lost period.',
+          ],
+        },
+        {
+          title: 'When we do not refund',
+          paragraphs: ['After 7 days, the period already started is not refunded, except for a technical problem on our side (see above). There is no automatic renewal: you will never be charged without asking for it.'],
+        },
+        {
+          title: 'How to ask',
+          paragraphs: [`Write to us with your name, your account e-mail, the payment date and its Mobile Money reference. ${contactEn}`],
+        },
+        {
+          title: 'How and when you are refunded',
+          paragraphs: [
+            'We refund through Mobile Money (Orange Money), to the number used for the payment, within 7 working days after your request is accepted. Any operator fees are not charged to you for a refund due to our error.',
+            'After a refund, the matching paid access is stopped.',
+          ],
+        },
+        {
+          title: 'Schools and institutions',
+          paragraphs: ['For a school, the refund terms are those agreed with it at invoicing.'],
+        },
+        {
+          title: 'Your legal rights',
+          paragraphs: ['If the law of your country gives you wider rights (for example a longer withdrawal period), they apply and this policy does not limit them.'],
         },
       ],
     },

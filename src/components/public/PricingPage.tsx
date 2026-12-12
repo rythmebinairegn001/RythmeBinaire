@@ -155,6 +155,10 @@ export const PricingPage: React.FC<Props> = ({ lang, onNavigate }) => {
           <button type="button" className="underline hover:text-slate-900" onClick={() => onNavigate('terms')}>
             {fr ? "Conditions d'utilisation" : 'Terms of use'}
           </button>
+          {' · '}
+          <button type="button" className="underline hover:text-slate-900" onClick={() => onNavigate('refund')}>
+            {fr ? 'Politique de remboursement' : 'Refund policy'}
+          </button>
         </p>
       </section>
     </div>

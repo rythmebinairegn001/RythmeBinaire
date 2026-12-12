@@ -83,6 +83,8 @@ type AppView =
   | 'catalog'
   | 'pricing'
   | 'terms'
+  | 'legal'
+  | 'refund'
   | 'privacy'
   | 'login'
   | 'register'
@@ -135,7 +137,7 @@ export default function App() {
     // Liens directs vers les pages légales (ex : depuis la case d'inscription) : /?page=terms ou /?page=privacy
     try {
       const page = new URLSearchParams(window.location.search).get('page');
-      if (page === 'terms' || page === 'privacy') return page;
+      if (page === 'terms' || page === 'privacy' || page === 'legal' || page === 'refund') return page;
     } catch { /* ignoré */ }
     return 'home';
   });
@@ -585,6 +587,8 @@ export default function App() {
             {currentView === 'pricing' && <PricingPage lang={lang} onNavigate={handleNavigate} />}
             {currentView === 'verify' && <VerifyCertificatePage lang={lang} initialCode={verifyCode} />}
             {currentView === 'terms' && <LegalPage kind="terms" lang={lang} onNavigate={handleNavigate} />}
+            {currentView === 'legal' && <LegalPage kind="legal" lang={lang} onNavigate={handleNavigate} />}
+            {currentView === 'refund' && <LegalPage kind="refund" lang={lang} onNavigate={handleNavigate} />}
             {currentView === 'privacy' && <LegalPage kind="privacy" lang={lang} onNavigate={handleNavigate} />}
 
             {/* 3. AUTHENTICATION PAGES (Login, Register, Forgot, Reset) */}
