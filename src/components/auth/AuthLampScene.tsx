@@ -37,10 +37,12 @@ function writeStep(step: number) {
 
 interface Props {
   lang: PreferredLanguage;
+  /** Change à chaque bascule connexion / inscription : relance l'animation d'entrée */
+  viewKey?: string;
   children: React.ReactNode;
 }
 
-export const AuthLampScene: React.FC<Props> = ({ lang, children }) => {
+export const AuthLampScene: React.FC<Props> = ({ lang, viewKey, children }) => {
   const [step, setStep] = useState<number>(readStep);
   const [pulled, setPulled] = useState(false);
   const on = step >= 0;
@@ -67,12 +69,13 @@ export const AuthLampScene: React.FC<Props> = ({ lang, children }) => {
 
   return (
     <div
-      className={`lamp-scope ${on ? 'lamp-on' : ''} flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8`}
+      className={`lamp-scope ${on ? 'lamp-on' : ''} relative flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8`}
       style={{ ['--lamp-h' as string]: hue } as React.CSSProperties}
     >
-      <div className="w-full max-w-4xl flex flex-col md:flex-row items-center justify-center gap-4 md:gap-12">
+      <div className="rb-diag" aria-hidden="true" />
+      <div className="relative z-10 w-full max-w-4xl flex flex-col md:flex-row items-center justify-center gap-4 md:gap-12">
         {/* La lampe */}
-        <div className="shrink-0 flex flex-col items-center select-none">
+        <div className="shrink-0 flex flex-col items-center select-none md:sticky md:top-28 md:self-start">
           <svg
             viewBox="0 0 200 260"
             className="w-28 sm:w-36 md:w-52 h-auto overflow-visible"
@@ -152,10 +155,35 @@ export const AuthLampScene: React.FC<Props> = ({ lang, children }) => {
               />
             ))}
           </div>
+
+          {/* Message d'accueil : change avec la page (connexion / inscription) */}
+          <div key={viewKey} className="rb-enter-left hidden md:block mt-6 max-w-[15rem] text-center space-y-3">
+            <h2 className="font-display text-xl font-bold text-[var(--color-text-main)] leading-snug">
+              {viewKey === 'register'
+                ? lang === 'fr' ? 'Bienvenue !' : 'Welcome!'
+                : lang === 'fr' ? 'Content de te revoir' : 'Good to see you again'}
+            </h2>
+            <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
+              {viewKey === 'register'
+                ? lang === 'fr'
+                  ? 'Crée ton compte en une minute et commence à apprendre à ton rythme.'
+                  : 'Create your account in a minute and start learning at your own pace.'
+                : lang === 'fr'
+                  ? 'Reprends là où tu t’étais arrêté.'
+                  : 'Pick up where you left off.'}
+            </p>
+            {viewKey === 'register' && (
+              <ul className="text-[11px] text-[var(--color-text-muted)] space-y-1.5 text-left inline-block">
+                <li>✓ {lang === 'fr' ? 'Un tuteur IA qui guide pas à pas' : 'An AI tutor that guides you step by step'}</li>
+                <li>✓ {lang === 'fr' ? 'Cours en français et en anglais' : 'Courses in French and English'}</li>
+                <li>✓ {lang === 'fr' ? 'Pensé pour les connexions lentes' : 'Built for slow connections'}</li>
+              </ul>
+            )}
+          </div>
         </div>
 
         {/* Le formulaire (connexion ou inscription) */}
-        <div className="w-full max-w-md my-auto py-6">{children}</div>
+        <div key={viewKey} className="rb-enter w-full max-w-md my-auto py-6">{children}</div>
       </div>
     </div>
   );

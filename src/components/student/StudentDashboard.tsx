@@ -13,6 +13,13 @@ import {
   Globe2,
   ChevronRight,
   TrendingUp,
+  LayoutDashboard,
+  Award,
+  Map as MapIcon,
+  ListChecks,
+  LifeBuoy,
+  Users,
+  UserCog,
 } from 'lucide-react';
 import { UserProfile, PreferredLanguage } from '../../types/database';
 import { getTranslation } from '../../lib/i18n';
@@ -31,6 +38,8 @@ import { NotificationsPanel } from './NotificationsPanel';
 import { OfflinePanel } from './OfflinePanel';
 import { AccountPanel } from './AccountPanel';
 import { MansaraAiCard } from './MansaraAiCard';
+import { StudentSidebar, SidebarItem } from './StudentSidebar';
+import { tiltHandlers } from '../ui/tilt';
 
 interface Props {
   user: UserProfile;
@@ -83,11 +92,27 @@ export const StudentDashboard: React.FC<Props> = ({
     0
   );
 
+  const fr = lang === 'fr';
+  const sideItems: SidebarItem[] = [
+    { id: 'sec-overview', label: fr ? 'Accueil' : 'Home', icon: LayoutDashboard },
+    { id: 'sec-courses', label: fr ? 'Mes cours' : 'My courses', icon: BookOpen },
+    { id: 'sec-progress', label: fr ? 'Progression' : 'Progress', icon: TrendingUp },
+    { id: 'sec-certs', label: fr ? 'Certificats' : 'Certificates', icon: Award },
+    { id: 'sec-paths', label: fr ? 'Parcours' : 'Paths', icon: MapIcon },
+    { id: 'sec-quiz', label: 'Quiz', icon: ListChecks },
+    { id: 'sec-help', label: fr ? 'Aide' : 'Help', icon: LifeBuoy },
+    { id: 'sec-class', label: fr ? 'Ma classe' : 'My class', icon: Users },
+    { id: 'sec-account', label: fr ? 'Mon compte' : 'My account', icon: UserCog },
+  ];
+
   return (
-    <div id="student-dashboard" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 sm:space-y-10">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:flex lg:gap-8 lg:items-start">
+    <StudentSidebar items={sideItems} lang={lang} />
+    <div id="student-dashboard" className="flex-1 min-w-0 space-y-8 sm:space-y-10">
       {/* 1. Header / Welcome Banner */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+      <div id="sec-overview" className="scroll-mt-28 space-y-8 sm:space-y-10">
+      <div className="rb-hero-banner bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#BEF264]/20 text-[#070D1E] dark:text-[#BEF264] border border-[#BEF264]/40">
@@ -178,49 +203,9 @@ export const StudentDashboard: React.FC<Props> = ({
       <NotificationsPanel userId={user.id} lang={lang} hasEmail={!isChildAccount} />
 
       <OfflinePanel lang={lang} />
+      </div>
 
-      {!isChildAccount && <AccountPanel userId={user.id} lang={lang} />}
-
-      {/* 1b. Série de jours et badges */}
-      <ProgressionPanel
-        userId={user.id}
-        lang={lang}
-        coursesCompleted={enrollmentsProgress.filter((e) => e.totalLessonsCount > 0 && e.progressPercent >= 100).length}
-      />
-
-      {/* 1b2. Certificats (cours terminés à 100 %) */}
-      <CertificatePanel
-        user={user}
-        lang={lang}
-        courses={courses}
-        completedCourseIds={enrollmentsProgress.filter((e) => e.totalLessonsCount > 0 && e.progressPercent >= 100).map((e) => e.courseId)}
-      />
-
-      {/* 1b2a. Parcours guidés */}
-      <PathsSection
-        lang={lang}
-        courses={courses}
-        user={user}
-        percentByCourse={Object.fromEntries(enrollmentsProgress.map((e) => [e.courseId, e.progressPercent]))}
-        onOpenCourse={onOpenCourse}
-      />
-
-      {/* 1b2b. Historique de mes quiz */}
-      <ReviewCard userId={user.id} lang={lang} />
-      <MyQuizzesCard userId={user.id} lang={lang} />
-
-      {/* 1b3. Aide d'un professeur (visio ou question écrite) — caché pour un compte enfant */}
-      <TutoringPanel userId={user.id} lang={lang} hidden={isChildAccount} />
-
-      <ChatEntry lang={lang} hidden={isChildAccount} />
-
-      {/* Mansara AI : lien vers l'assistant IA (nouvel onglet), caché pour un compte enfant */}
-      <MansaraAiCard lang={lang} hidden={isChildAccount} />
-
-      {/* 1c. Ma classe (code du professeur, messages) — caché pour un compte enfant */}
-      <ClassPanel userId={user.id} lang={lang} hidden={isChildAccount} />
-
-      {/* 2. Enrolled Courses Section */}
+      <div id="sec-courses" className="scroll-mt-28">
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -285,7 +270,8 @@ export const StudentDashboard: React.FC<Props> = ({
                 <div
                   key={course.id}
                   id={`student-enrolled-course-${course.id}`}
-                  className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-6"
+                  {...tiltHandlers}
+                  className="rb-tilt bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-md flex flex-col justify-between space-y-6"
                 >
                   <div className="space-y-4">
                     {/* Track Badge & Level */}
@@ -378,6 +364,64 @@ export const StudentDashboard: React.FC<Props> = ({
           </div>
         )}
       </div>
+      </div>
+
+      {/* 1b. Série de jours et badges */}
+      <div id="sec-progress" className="scroll-mt-28">
+      <ProgressionPanel
+        userId={user.id}
+        lang={lang}
+        coursesCompleted={enrollmentsProgress.filter((e) => e.totalLessonsCount > 0 && e.progressPercent >= 100).length}
+      />
+      </div>
+
+      {/* 1b2. Certificats (cours terminés à 100 %) */}
+      <div id="sec-certs" className="scroll-mt-28">
+      <CertificatePanel
+        user={user}
+        lang={lang}
+        courses={courses}
+        completedCourseIds={enrollmentsProgress.filter((e) => e.totalLessonsCount > 0 && e.progressPercent >= 100).map((e) => e.courseId)}
+      />
+      </div>
+
+      {/* 1b2a. Parcours guidés */}
+      <div id="sec-paths" className="scroll-mt-28">
+      <PathsSection
+        lang={lang}
+        courses={courses}
+        user={user}
+        percentByCourse={Object.fromEntries(enrollmentsProgress.map((e) => [e.courseId, e.progressPercent]))}
+        onOpenCourse={onOpenCourse}
+      />
+      </div>
+
+      {/* 1b2b. Historique de mes quiz */}
+      <div id="sec-quiz" className="scroll-mt-28 space-y-8 sm:space-y-10">
+      <ReviewCard userId={user.id} lang={lang} />
+      <MyQuizzesCard userId={user.id} lang={lang} />
+      </div>
+
+      {/* 1b3. Aide d'un professeur (visio ou question écrite) — caché pour un compte enfant */}
+      <div id="sec-help" className="scroll-mt-28 space-y-8 sm:space-y-10">
+      <TutoringPanel userId={user.id} lang={lang} hidden={isChildAccount} />
+
+      <ChatEntry lang={lang} hidden={isChildAccount} />
+
+      {/* Mansara AI : lien vers l'assistant IA (nouvel onglet), caché pour un compte enfant */}
+      <MansaraAiCard lang={lang} hidden={isChildAccount} />
+      </div>
+
+      {/* 1c. Ma classe (code du professeur, messages) — caché pour un compte enfant */}
+      <div id="sec-class" className="scroll-mt-28">
+      <ClassPanel userId={user.id} lang={lang} hidden={isChildAccount} />
+      </div>
+
+      <div id="sec-account" className="scroll-mt-28">
+      {!isChildAccount && <AccountPanel userId={user.id} lang={lang} />}
+      </div>
+
+    </div>
     </div>
   );
 };

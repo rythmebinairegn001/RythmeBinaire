@@ -56,7 +56,7 @@ export const MansaraAiCard: React.FC<{ lang: PreferredLanguage; hidden?: boolean
         </div>
         <div className="flex flex-col items-stretch gap-1.5">
           {chat && (
-            <button type="button" onClick={() => setOpen(true)} className="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5">
+            <button type="button" onClick={() => setOpen(true)} className="px-4 py-2 rounded-xl bg-amber-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5">
               <MessageCircle className="w-3.5 h-3.5" /> {fr ? 'Discuter avec Mansara AI' : 'Chat with Mansara AI'}
             </button>
           )}
@@ -65,7 +65,7 @@ export const MansaraAiCard: React.FC<{ lang: PreferredLanguage; hidden?: boolean
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className={chat ? 'text-[11px] text-slate-600 underline inline-flex items-center justify-center gap-1' : 'px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold inline-flex items-center gap-1.5'}
+              className={chat ? 'text-[11px] text-slate-600 underline inline-flex items-center justify-center gap-1' : 'px-4 py-2 rounded-xl bg-amber-700 text-white text-xs font-semibold inline-flex items-center gap-1.5'}
             >
               {chat ? (fr ? 'Application complète (nouvel onglet)' : 'Full app (new tab)') : fr ? 'Ouvrir Mansara AI' : 'Open Mansara AI'} <ExternalLink className="w-3 h-3" />
             </a>

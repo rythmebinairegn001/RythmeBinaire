@@ -137,7 +137,7 @@ export const ProgressionView: React.FC<{ completions: Completion[]; lang: Prefer
                   <span className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border ${on ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-300'}`}>
                     {on ? '✓' : ''}
                   </span>
-                  <span className="text-[10px] text-slate-400">{dayLabels[d.getUTCDay()]}</span>
+                  <span className="text-[10px] text-slate-600">{dayLabels[d.getUTCDay()]}</span>
                 </div>
               );
             })}
@@ -150,22 +150,22 @@ export const ProgressionView: React.FC<{ completions: Completion[]; lang: Prefer
 
       <div className="space-y-3">
         <h2 className="font-display text-lg font-bold text-slate-900">
-          {fr ? 'Mes badges' : 'My badges'} <span className="text-slate-400 text-sm">({earned.length}/{badges.length})</span>
+          {fr ? 'Mes badges' : 'My badges'} <span className="text-slate-600 text-sm">({earned.length}/{badges.length})</span>
         </h2>
         <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {badges.map((b) => (
             <li
               key={b.id}
               title={b.description[lang]}
-              className={`rounded-2xl p-3 border text-center space-y-1 ${b.earned ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200 opacity-70'}`}
+              className={`rounded-2xl p-3 border text-center space-y-1 ${b.earned ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200 border-dashed'}`}
             >
-              <div className={`text-2xl ${b.earned ? '' : 'grayscale'}`} aria-hidden>
+              <div className={`text-2xl ${b.earned ? '' : 'grayscale opacity-60'}`} aria-hidden>
                 {b.icon}
               </div>
               <p className="text-xs font-bold text-slate-900">{b.title[lang]}</p>
-              <p className="text-[10px] text-slate-500 leading-snug">{b.description[lang]}</p>
+              <p className="text-[10px] text-slate-600 leading-snug">{b.description[lang]}</p>
               {!b.earned && (
-                <p className="text-[10px] font-semibold text-slate-500">
+                <p className="text-[10px] font-semibold text-slate-600">
                   {b.value}/{b.target}
                 </p>
               )}

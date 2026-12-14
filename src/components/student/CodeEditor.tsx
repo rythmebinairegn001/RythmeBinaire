@@ -2,6 +2,24 @@ import React from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { python } from '@codemirror/lang-python';
 import { javascript } from '@codemirror/lang-javascript';
+import { EditorView } from '@codemirror/view';
+import { Prec } from '@codemirror/state';
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { tags } from '@lezer/highlight';
+
+/** Le fond vient du conteneur (clair/sombre) ; les commentaires sont éclaircis pour rester lisibles. */
+const readableTheme = [
+  EditorView.theme(
+    {
+      '&': { backgroundColor: 'transparent' },
+      '.cm-gutters': { backgroundColor: 'transparent', color: '#a7b3c5', border: 'none' },
+      '.cm-activeLine': { backgroundColor: 'rgba(255,255,255,0.05)' },
+      '.cm-activeLineGutter': { backgroundColor: 'transparent', color: '#e2e8f0' },
+    },
+    { dark: true },
+  ),
+  Prec.high(syntaxHighlighting(HighlightStyle.define([{ tag: tags.comment, color: '#aab6c9', fontStyle: 'italic' }]))),
+];
 
 interface Props {
   value: string;
@@ -21,9 +39,9 @@ export const CodeEditor: React.FC<Props> = ({
   // Determine extensions based on language
   const extensions = React.useMemo(() => {
     const langLower = language.toLowerCase();
-    if (langLower === 'sql') return []; // pas de coloration dédiée : éditeur simple
+    if (langLower === 'sql') return [readableTheme]; // pas de coloration dédiée : éditeur simple
     if (langLower.includes('python') || langLower === 'py') {
-      return [python()];
+      return [python(), readableTheme];
     }
     if (
       langLower.includes('javascript') ||
@@ -31,9 +49,9 @@ export const CodeEditor: React.FC<Props> = ({
       langLower.includes('html') ||
       langLower.includes('css')
     ) {
-      return [javascript({ jsx: true })];
+      return [javascript({ jsx: true }), readableTheme];
     }
-    return [python()];
+    return [python(), readableTheme];
   }, [language]);
 
   return (

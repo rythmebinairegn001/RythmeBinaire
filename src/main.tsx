@@ -14,6 +14,10 @@ import '@fontsource/space-grotesk/latin-500.css';
 import '@fontsource/space-grotesk/latin-600.css';
 import '@fontsource/space-grotesk/latin-700.css';
 import './index.css';
+import './modern.css';
+import { initFx } from './lib/fx';
+
+initFx();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

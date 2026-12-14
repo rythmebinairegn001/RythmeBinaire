@@ -726,7 +726,7 @@ const CodeExercisePage: React.FC<Props> = ({
               {executionResult ? (
                 <pre className="whitespace-pre-wrap font-mono">{executionResult.output}</pre>
               ) : (
-                <span className="text-slate-500 italic">
+                <span className="text-[#a7b3c5] italic">
                   {lang === 'fr'
                     ? 'Cliquez sur "Exécuter mon code" pour compiler et tester votre solution...'
                     : 'Click "Run My Code" to compile and test your solution...'}

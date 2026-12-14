@@ -17,6 +17,9 @@ import {
 } from 'lucide-react';
 import { PreferredLanguage, CourseTrack } from '../../types/database';
 import { ProjectArt, PROJECTS } from './homeProjects';
+import { HeroScene } from './HeroScene';
+import { tiltHandlers } from '../ui/tilt';
+import { BRAND } from '../../lib/brand';
 import { getTranslation } from '../../lib/i18n';
 import { PublicCourseItem } from '../../data/coursesData';
 
@@ -55,8 +58,8 @@ export const HomePage: React.FC<Props> = ({
         {/* Lueur douce (décor, ignorée par les lecteurs d'écran) */}
         <div className="rb-hero-glow" aria-hidden="true" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center space-y-6">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-6 items-center">
+          <div className="max-w-3xl mx-auto lg:mx-0 text-center lg:text-left space-y-6">
             {/* Pastille « Nouveau » avec point vert */}
             <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold tracking-wide shadow-2xs">
               <span className="rb-dot" aria-hidden="true" />
@@ -66,7 +69,7 @@ export const HomePage: React.FC<Props> = ({
             </div>
 
             {/* Titre en deux tons : phrase forte + fin de phrase en gris */}
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 leading-[1.15]">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-5xl xl:text-6xl font-bold tracking-tight text-slate-900 leading-[1.15]">
               {t.home.heroTitlePrefix}{' '}
               <span className="text-slate-500 block mt-1">
                 {t.home.heroTitleHighlight}
@@ -74,12 +77,12 @@ export const HomePage: React.FC<Props> = ({
             </h1>
 
             {/* Tagline / Subtitle */}
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
               {t.home.heroSubtitle}
             </p>
 
             {/* Un seul bouton principal */}
-            <div className="pt-2 flex justify-center">
+            <div className="pt-2 flex justify-center lg:justify-start">
               <button
                 id="hero-btn-register"
                 type="button"
@@ -94,7 +97,7 @@ export const HomePage: React.FC<Props> = ({
             </div>
 
             {/* Liens discrets pour les autres publics */}
-            <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5">
+            <p className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-1.5">
               <button
                 id="hero-link-parent"
                 type="button"
@@ -122,7 +125,7 @@ export const HomePage: React.FC<Props> = ({
             </p>
 
             {/* Micro value badges */}
-            <div className="pt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-600 border-t border-slate-100">
+            <div className="pt-8 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-slate-600 border-t border-slate-100">
               <div className="flex items-center gap-2 font-medium">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 <span>{t.home.statTracks}</span>
@@ -136,6 +139,11 @@ export const HomePage: React.FC<Props> = ({
                 <span>{t.home.statBilingual}</span>
               </div>
             </div>
+          </div>
+
+          {/* Scène 3D (ordinateur) */}
+          <div className="hidden md:block">
+            <HeroScene lang={lang} />
           </div>
         </div>
       </section>
@@ -155,7 +163,8 @@ export const HomePage: React.FC<Props> = ({
           {/* TRACK 1: CODER */}
           <div
             id="card-track-coder"
-            className="bg-white rounded-3xl p-7 sm:p-9 border border-slate-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between"
+            {...tiltHandlers}
+            className="rb-tilt bg-white rounded-3xl p-7 sm:p-9 border border-slate-200/90 shadow-sm hover:shadow-md flex flex-col justify-between"
           >
             <div className="space-y-6">
               <div className="flex items-center justify-between">
@@ -202,7 +211,8 @@ export const HomePage: React.FC<Props> = ({
           {/* TRACK 2: CULTURE NUMÉRIQUE */}
           <div
             id="card-track-culture"
-            className="bg-white rounded-3xl p-7 sm:p-9 border border-slate-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between"
+            {...tiltHandlers}
+            className="rb-tilt bg-white rounded-3xl p-7 sm:p-9 border border-slate-200/90 shadow-sm hover:shadow-md flex flex-col justify-between"
           >
             <div className="space-y-6">
               <div className="flex items-center justify-between">
@@ -270,7 +280,8 @@ export const HomePage: React.FC<Props> = ({
                 id={`project-card-${p.id}`}
                 type="button"
                 onClick={() => openProject(p.courseId, p.track)}
-                className="rb-proj"
+                {...tiltHandlers}
+                className="rb-proj rb-tilt"
               >
                 <div className="rb-proj-art" aria-hidden="true">
                   <ProjectArt kind={p.id} />
@@ -454,7 +465,8 @@ export const HomePage: React.FC<Props> = ({
               <div
                 key={course.id}
                 onClick={() => onSelectCourse(course)}
-                className="cursor-pointer bg-white rounded-3xl p-6 border border-slate-200/90 hover:border-slate-300 shadow-sm hover:shadow-md transition flex flex-col justify-between"
+                {...tiltHandlers}
+                className="rb-tilt cursor-pointer bg-white rounded-3xl p-6 border border-slate-200/90 hover:border-slate-300 shadow-sm hover:shadow-md flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <span
@@ -525,7 +537,7 @@ export const HomePage: React.FC<Props> = ({
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="font-display font-bold text-slate-800">
-              RythmeBinaireGn
+              {BRAND.name}
             </span>
             <span>—</span>
             <span>{t.brand.tagline}</span>

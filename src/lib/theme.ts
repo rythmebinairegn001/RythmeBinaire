@@ -3,15 +3,15 @@ export type ThemeMode = 'light' | 'dark';
 const THEME_STORAGE_KEY = 'rythmebinaire_theme';
 
 export function getInitialTheme(): ThemeMode {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
   
   const saved = localStorage.getItem(THEME_STORAGE_KEY);
   if (saved === 'dark' || saved === 'light') {
     return saved;
   }
   
-  // Default is light as requested ("Mode clair (par défaut, celui déjà en place)")
-  return 'light';
+  // Nouvelle identité : sombre par défaut pour les nouveaux visiteurs (le choix enregistré reste respecté)
+  return 'dark';
 }
 
 export function applyTheme(theme: ThemeMode): void {

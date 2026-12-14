@@ -1,10 +1,11 @@
 import { PreferredLanguage } from '../types/database';
+import { BRAND } from './brand';
 
 export const translations = {
   fr: {
     brand: {
-      name: 'RythmeBinaireGn',
-      tagline: "La tech au rythme de l'Afrique",
+      name: BRAND.name,
+      tagline: BRAND.taglineFr,
       badge: 'Bilingue FR/EN • Supabase',
     },
     nav: {
@@ -341,8 +342,8 @@ export const translations = {
   },
   en: {
     brand: {
-      name: 'RythmeBinaireGn',
-      tagline: 'Tech to the rhythm of Africa',
+      name: BRAND.name,
+      tagline: BRAND.taglineEn,
       badge: 'Bilingual FR/EN • Supabase',
     },
     nav: {

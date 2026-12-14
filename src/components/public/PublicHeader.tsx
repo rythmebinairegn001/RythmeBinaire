@@ -1,8 +1,10 @@
 import React from 'react';
-import { Shield, User, LogOut, Sun, Moon } from 'lucide-react';
+import { Shield, User, LogOut, Sun, Moon, Sparkles } from 'lucide-react';
 import { PreferredLanguage, UserProfile } from '../../types/database';
 import { getTranslation } from '../../lib/i18n';
 import { ThemeMode } from '../../lib/theme';
+import { useFx } from '../../lib/fx';
+import { BRAND } from '../../lib/brand';
 
 interface Props {
   currentView: string;
@@ -35,6 +37,7 @@ export const PublicHeader: React.FC<Props> = ({
   const themeLabel = isLight ? t.theme.switchToDark : t.theme.switchToLight;
 
   const fr = currentLang === 'fr';
+  const { mode: fxMode, toggle: toggleFx } = useFx();
 
   const navItems = [
     { id: 'home', view: 'home', label: t.nav.home, active: currentView === 'home' },
@@ -63,6 +66,28 @@ export const PublicHeader: React.FC<Props> = ({
     </button>
   );
 
+
+  /** Effets visuels : complets (3D, flou) ou légers (connexion faible, vieil ordinateur). */
+  const fxButton = (idp: string) => {
+    const label = fxMode === 'full'
+      ? (fr ? 'Effets complets — passer en mode léger' : 'Full effects — switch to light mode')
+      : (fr ? 'Mode léger — activer les effets' : 'Light mode — turn effects on');
+    return (
+      <button
+        id={`${idp}btn-header-fx-toggle`}
+        type="button"
+        onClick={toggleFx}
+        aria-pressed={fxMode === 'full'}
+        title={label}
+        aria-label={label}
+        className="rb-fxbtn shrink-0 flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl border border-slate-700/80 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold transition active:scale-95"
+      >
+        <Sparkles className="w-3.5 h-3.5" />
+        <span className="hidden lg:inline">{fxMode === 'full' ? (fr ? 'Effets' : 'Effects') : (fr ? 'Léger' : 'Light')}</span>
+      </button>
+    );
+  };
+
   const langToggle = (idp: string) => (
     <div className="shrink-0 flex items-center rounded-xl border border-slate-700/80 bg-slate-900/80 p-0.5">
       {(['fr', 'en'] as const).map((l) => (
@@ -82,7 +107,7 @@ export const PublicHeader: React.FC<Props> = ({
   );
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#070D1E] border-b border-[#1E293B] text-slate-100 shadow-md">
+    <header className="rb-header sticky top-0 z-50 w-full bg-[#070D1E] border-b border-[#1E293B] text-slate-100 shadow-md">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 md:h-20 py-2 md:py-0 flex items-center justify-between gap-2">
         {/* Left: Brand with dark navy + neon accent */}
         <div className="flex items-center gap-6 sm:gap-8 min-w-0">
@@ -95,7 +120,7 @@ export const PublicHeader: React.FC<Props> = ({
             {/* Logo officiel RythmeBinaireGn (public/logo.png, 96px, ~16 Ko) */}
             <img
               src="/logo.png"
-              alt="RythmeBinaireGn"
+              alt={BRAND.name}
               width={44}
               height={44}
               className="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-full shadow-[0_0_15px_rgba(190,242,100,0.15)] group-hover:scale-105 transition-transform"
@@ -161,6 +186,7 @@ export const PublicHeader: React.FC<Props> = ({
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {/* Thème et langue : ici sur ordinateur, sur la 2e ligne sur téléphone */}
           <div className="hidden md:flex items-center gap-3">
+            {fxButton('')}
             {themeButton('')}
             {langToggle('')}
           </div>
@@ -256,6 +282,7 @@ export const PublicHeader: React.FC<Props> = ({
               </button>
             )}
           </nav>
+          {fxButton('m-')}
           {themeButton('m-')}
           {langToggle('m-')}
         </div>

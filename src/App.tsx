@@ -15,6 +15,7 @@ import { CourseDetailModal } from './components/public/CourseDetailModal';
 // Auth Components
 import { LoginForm } from './components/auth/LoginForm';
 import { AuthLampScene } from './components/auth/AuthLampScene';
+import { NotFoundPage } from './components/public/NotFoundPage';
 import { RegisterForm } from './components/auth/RegisterForm';
 import { ForgotPasswordForm } from './components/auth/ForgotPasswordForm';
 import { ResetPasswordForm } from './components/auth/ResetPasswordForm';
@@ -80,6 +81,7 @@ const SupabaseConfigModal = lazy(() => import('./components/modals/SupabaseConfi
 
 type AppView =
   | 'home'
+  | 'notfound'
   | 'catalog'
   | 'pricing'
   | 'terms'
@@ -134,6 +136,8 @@ export default function App() {
   });
   const [currentView, setCurrentView] = useState<AppView>(() => {
     if (verifyCode) return 'verify';
+    // Adresse inconnue (ex : /nimporte-quoi) : page 404. Les liens e-mail pointent tous vers la racine « / ».
+    if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') return 'notfound';
     // Liens directs vers les pages légales (ex : depuis la case d'inscription) : /?page=terms ou /?page=privacy
     try {
       const page = new URLSearchParams(window.location.search).get('page');
@@ -519,12 +523,13 @@ export default function App() {
     } else if (view === 'catalog') {
       setCatalogTrackFilter('all');
     }
+    if (window.location.pathname !== '/') window.history.replaceState(null, '', '/');
     setCurrentView(view as AppView);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg-app)] text-[var(--color-text-main)] flex flex-col font-sans antialiased transition-colors duration-200 selection:bg-[#BEF264] selection:text-[#070D1E]">
+    <div className="rb-app min-h-screen bg-[var(--color-bg-app)] text-[var(--color-text-main)] flex flex-col font-sans antialiased transition-colors duration-200 selection:bg-[#BEF264] selection:text-[#070D1E]">
       {streakToast !== null && (
         <div role="status" aria-live="polite" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-orange-500 text-white font-bold shadow-lg">
           🔥 {lang === 'fr' ? `Série de ${streakToast} jours ! Continue demain.` : `${streakToast}-day streak! Come back tomorrow.`}
@@ -573,6 +578,8 @@ export default function App() {
               />
             )}
 
+            {currentView === 'notfound' && <NotFoundPage lang={lang} onHome={() => handleNavigate('home')} />}
+
             {/* 2. PUBLIC COURSE CATALOG PAGE */}
             {currentView === 'catalog' && (
               <CourseCatalogPage
@@ -596,7 +603,7 @@ export default function App() {
               currentView === 'register' ||
               currentView === 'forgot' ||
               currentView === 'reset') && (
-              <AuthLampScene lang={lang}>
+              <AuthLampScene lang={lang} viewKey={currentView}>
                 <>
                   {currentView === 'login' && (
                     <LoginForm

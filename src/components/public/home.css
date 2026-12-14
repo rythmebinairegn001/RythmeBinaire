@@ -121,10 +121,9 @@ html.dark .rb-cta-arrow { background: #0b1b2b; color: #3ecf6e; }
   border-radius: 1.5rem;
   border: 1px solid var(--color-border);
   background: var(--color-bg-card);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.18s ease-out, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 .rb-proj:hover {
-  transform: translateY(-2px);
   border-color: var(--color-text-subtle);
   box-shadow: 0 14px 30px -18px rgba(15, 23, 42, 0.35);
 }
