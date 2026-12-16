@@ -26,6 +26,11 @@ html[data-fx='full'].dark .bg-\[var\(--color-card-bg\)\] {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
+/* Pas de flou sur les champs : il les ferait passer devant leur icône (loupe de recherche…) */
+html[data-fx='full'].dark :is(input, select, textarea).bg-\[var\(--color-card-bg\)\] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 
 /* ---------- Fond de l'application ---------- */
 html.dark .rb-app {
@@ -270,6 +275,61 @@ html[data-fx='lite'] .rb-result3d .rb-spark { display: none; }
   .rb-flip, .rb-result3d { animation: none !important; }
 }
 
+/* ---------- Espaces professeur et admin : cartes en verre, touches 3D ---------- */
+html.dark :is(#teacher-space, #admin-dashboard-container) .bg-white {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)), rgba(19, 36, 55, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 22px 44px -28px rgba(0, 0, 0, 0.75);
+}
+html.dark[data-fx='full'] :is(#teacher-space, #admin-dashboard-container) .bg-white {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+html:not(.dark) :is(#teacher-space, #admin-dashboard-container) .bg-white {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 18px 40px -26px rgba(15, 23, 42, 0.35);
+}
+
+/* Tuile d'icône en relief (titres d'espace) */
+.rb-icon3d {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.75rem; height: 2.75rem; border-radius: 0.9rem; flex: none;
+  background: linear-gradient(145deg, #34d399, #047857);
+  color: #ecfdf5;
+  box-shadow: 0 14px 26px -12px rgba(5, 150, 105, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* Code de classe façon touche de clavier */
+.rb-key3d {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700; letter-spacing: 0.2em;
+  padding: 0.35rem 0.85rem; border-radius: 0.8rem;
+  color: #f8fafc;
+  background: linear-gradient(180deg, #1e293b, #0f172a);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 0 #020617, 0 12px 22px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.rb-key3d:active { transform: translateY(3px); box-shadow: 0 1px 0 #020617, 0 6px 12px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+html[data-fx='lite'] .rb-key3d { transition: none; }
+
+/* Boutons qui se soulèvent au survol */
+.rb-lift { transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }
+html[data-fx='full'] .rb-lift:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 18px -12px rgba(0, 0, 0, 0.55); }
+html[data-fx='full'] .rb-lift:active:not(:disabled) { transform: translateY(0); box-shadow: none; }
+
+/* Barre de progression lumineuse */
+.rb-bar { background: linear-gradient(90deg, #10b981, #84cc16); }
+html[data-fx='full'] .rb-bar { box-shadow: 0 0 10px rgba(52, 211, 153, 0.55); }
+
+/* Cartes qui montent l'une après l'autre */
+.rb-rise { animation: rb-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes rb-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+html[data-fx='lite'] .rb-rise { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-rise, .rb-lift, .rb-key3d { animation: none !important; transition: none !important; }
+}
+
 /* ---------- Lisibilité en mode clair (pages de l'espace élève) ---------- */
 html:not(.dark) main .text-slate-500,
 html:not(.dark) main .text-slate-400 { color: #4d5d71; }
@@ -278,3 +338,20 @@ html:not(.dark) main .text-amber-600 { color: #b45309; }
 /* Zones sombres (console, éditeur) : texte clair même en mode clair */
 html:not(.dark) main .bg-\[\#070D1E\] .text-slate-400,
 html:not(.dark) main .bg-\[\#070D1E\] .text-slate-500 { color: #a7b3c5; }
+
+/* ---------- Espace admin : onglets et compteurs en relief ---------- */
+.rb-icon3d--purple {
+  background: linear-gradient(145deg, #a78bfa, #6d28d9);
+  color: #f5f3ff;
+  box-shadow: 0 14px 26px -12px rgba(109, 40, 217, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+}
+.rb-tab-on {
+  background: linear-gradient(180deg, #8b5cf6, #6d28d9) !important;
+  box-shadow: 0 10px 20px -10px rgba(109, 40, 217, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+.rb-stat3d {
+  transition: box-shadow 0.2s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 20px -14px rgba(0, 0, 0, 0.6);
+}
+html[data-fx='full'] .rb-stat3d:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 26px -14px rgba(0, 0, 0, 0.7); }
+html[data-fx='lite'] .rb-stat3d { transition: none; }

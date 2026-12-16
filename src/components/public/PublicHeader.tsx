@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Shield, User, LogOut, Sun, Moon, Sparkles } from 'lucide-react';
 import { PreferredLanguage, UserProfile } from '../../types/database';
 import { getTranslation } from '../../lib/i18n';
@@ -46,6 +46,38 @@ export const PublicHeader: React.FC<Props> = ({
   ];
   const spaceActive = currentView.startsWith('student-');
   const adminActive = currentView.startsWith('admin-');
+
+  // Téléphone : le menu défile sur le côté. Un fondu signale qu'il reste des liens cachés,
+  // et le lien de la page ouverte est ramené à l'écran.
+  const mobileNavRef = useRef<HTMLElement | null>(null);
+  const [navEdges, setNavEdges] = useState({ left: false, right: false });
+  const updateNavEdges = useCallback(() => {
+    const el = mobileNavRef.current;
+    if (!el) return;
+    const left = el.scrollLeft > 4;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setNavEdges((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+  }, []);
+  useEffect(() => {
+    const el = mobileNavRef.current;
+    if (!el) return;
+    const active = el.querySelector<HTMLElement>('[aria-current="page"]');
+    if (active) {
+      const target = active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2;
+      el.scrollLeft = Math.max(0, target);
+    }
+    updateNavEdges();
+    window.addEventListener('resize', updateNavEdges);
+    return () => window.removeEventListener('resize', updateNavEdges);
+  }, [currentView, user?.role, updateNavEdges]);
+  const navMask =
+    navEdges.left && navEdges.right
+      ? 'linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 26px), transparent)'
+      : navEdges.right
+      ? 'linear-gradient(90deg, #000 calc(100% - 26px), transparent)'
+      : navEdges.left
+      ? 'linear-gradient(90deg, transparent, #000 22px)'
+      : undefined;
 
   /** Bouton clair/sombre : l'étiquette n'apparaît que sur grand écran (sur téléphone, seule l'icône reste). */
   const themeButton = (idp: string) => (
@@ -245,12 +277,19 @@ export const PublicHeader: React.FC<Props> = ({
       {/* Téléphone : 2e ligne = menu qui défile sur le côté + langue + thème (rien ne déborde de l'écran) */}
       <div className="md:hidden border-t border-slate-800/80">
         <div className="px-3 py-2 flex items-center gap-2">
-          <nav id="mobile-nav" className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <nav
+            id="mobile-nav"
+            ref={mobileNavRef}
+            onScroll={updateNavEdges}
+            style={navMask ? { WebkitMaskImage: navMask, maskImage: navMask } : undefined}
+            className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
             {navItems.map((n) => (
               <button
                 key={n.id}
                 id={`m-nav-link-${n.id}`}
                 type="button"
+                aria-current={n.active ? 'page' : undefined}
                 onClick={() => onNavigate(n.view)}
                 className={`shrink-0 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
                   n.active ? 'bg-white/10 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -262,6 +301,7 @@ export const PublicHeader: React.FC<Props> = ({
             <button
               id="m-nav-link-student-space"
               type="button"
+              aria-current={spaceActive ? 'page' : undefined}
               onClick={() => onNavigate('student-dashboard')}
               className={`shrink-0 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
                 spaceActive ? 'bg-[#BEF264]/20 text-[#BEF264] font-bold border border-[#BEF264]/40' : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -273,6 +313,7 @@ export const PublicHeader: React.FC<Props> = ({
               <button
                 id="m-nav-link-admin-space"
                 type="button"
+                aria-current={adminActive ? 'page' : undefined}
                 onClick={() => onNavigate('admin-dashboard')}
                 className={`shrink-0 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
                   adminActive ? 'bg-purple-500/20 text-purple-300 font-bold border border-purple-500/40' : 'text-purple-300 hover:text-white hover:bg-purple-500/10'

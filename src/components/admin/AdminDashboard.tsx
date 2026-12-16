@@ -37,6 +37,7 @@ import { isSupabaseConfigured } from '../../lib/supabase';
 import { CourseModal } from './CourseModal';
 import { ModulesManager } from './ModulesManager';
 import { StudentsList } from './StudentsList';
+import { useTilt3D, tilt3DHandlers } from '../../hooks/useTilt3D';
 import { SchoolsManager } from './SchoolsManager';
 import { TeachersManager } from './TeachersManager';
 import { AgeReportsManager } from './AgeReportsManager';
@@ -61,6 +62,7 @@ export const AdminDashboard: React.FC<Props> = ({
   onBackToHome,
 }) => {
   const t = getTranslation(lang);
+  const bannerTilt = useTilt3D(3);
 
   // Check admin role
   const isAdmin = user?.role === 'admin';
@@ -209,16 +211,23 @@ export const AdminDashboard: React.FC<Props> = ({
   };
 
   return (
-    <div id="admin-dashboard-container" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div id="admin-dashboard-container" className="rb-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Top Banner */}
-      <div className="bg-[var(--color-card-bg)] rounded-3xl border border-[var(--color-card-border)] p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div
+        className="rb-tilt rb-hero-banner bg-[var(--color-card-bg)] rounded-3xl border border-[var(--color-card-border)] p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6"
+        onMouseMove={bannerTilt.onMouseMove}
+        onMouseLeave={bannerTilt.onMouseLeave}
+      >
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 text-xs font-bold">
             <Shield className="w-3.5 h-3.5" />
             <span>PORTAIL ADMINISTRATEUR RYTHMEBINAIRE</span>
           </div>
 
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text-main)]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text-main)] flex items-center gap-3">
+            <span className="rb-icon3d rb-icon3d--purple">
+              <Shield className="w-5 h-5" />
+            </span>
             {t.admin.title}
           </h1>
           <p className="text-sm text-[var(--color-text-muted)] max-w-xl">
@@ -228,21 +237,21 @@ export const AdminDashboard: React.FC<Props> = ({
 
         {/* Quick Stats Grid */}
         <div className="grid grid-cols-3 gap-3 self-stretch sm:self-auto">
-          <div className="p-3.5 rounded-2xl bg-[var(--color-bg-app)] border border-[var(--color-card-border)] text-center">
+          <div className="rb-stat3d p-3.5 rounded-2xl bg-[var(--color-bg-app)] border border-[var(--color-card-border)] text-center">
             <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">
               {publishedCount}
             </span>
             <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">Publiés</p>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[var(--color-bg-app)] border border-[var(--color-card-border)] text-center">
+          <div className="rb-stat3d p-3.5 rounded-2xl bg-[var(--color-bg-app)] border border-[var(--color-card-border)] text-center">
             <span className="text-xl font-bold text-slate-700 dark:text-slate-300 font-mono">
               {draftCount}
             </span>
             <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">Brouillons</p>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[var(--color-bg-app)] border border-[var(--color-card-border)] text-center">
+          <div className="rb-stat3d p-3.5 rounded-2xl bg-[var(--color-bg-app)] border border-[var(--color-card-border)] text-center">
             <span className="text-xl font-bold text-amber-600 dark:text-amber-400 font-mono">
               {missingEnCount}
             </span>
@@ -252,15 +261,15 @@ export const AdminDashboard: React.FC<Props> = ({
       </div>
 
       {/* Navigation Tabs (Courses vs Students) */}
-      <div className="flex items-center gap-2 border-b border-[var(--color-card-border)] pb-2">
+      <div className="flex items-center gap-2 border-b border-[var(--color-card-border)] pb-2 flex-wrap">
         <button
           type="button"
           id="tab-admin-courses"
           onClick={() => setActiveTab('courses')}
-          className={`px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
+          className={`shrink-0 whitespace-nowrap px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
             activeTab === 'courses'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
+              ? 'rb-tab-on bg-purple-600 text-white shadow-xs'
+              : 'rb-lift bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
           }`}
         >
           <BookOpen className="w-4 h-4" />
@@ -274,10 +283,10 @@ export const AdminDashboard: React.FC<Props> = ({
           type="button"
           id="tab-admin-students"
           onClick={() => setActiveTab('students')}
-          className={`px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
+          className={`shrink-0 whitespace-nowrap px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
             activeTab === 'students'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
+              ? 'rb-tab-on bg-purple-600 text-white shadow-xs'
+              : 'rb-lift bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -288,10 +297,10 @@ export const AdminDashboard: React.FC<Props> = ({
           type="button"
           id="tab-admin-schools"
           onClick={() => setActiveTab('schools')}
-          className={`px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
+          className={`shrink-0 whitespace-nowrap px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
             activeTab === 'schools'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
+              ? 'rb-tab-on bg-purple-600 text-white shadow-xs'
+              : 'rb-lift bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
           }`}
         >
           <Building2 className="w-4 h-4" />
@@ -302,10 +311,10 @@ export const AdminDashboard: React.FC<Props> = ({
           type="button"
           id="tab-admin-teachers"
           onClick={() => setActiveTab('teachers')}
-          className={`px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
+          className={`shrink-0 whitespace-nowrap px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
             activeTab === 'teachers'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
+              ? 'rb-tab-on bg-purple-600 text-white shadow-xs'
+              : 'rb-lift bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
           }`}
         >
           <GraduationCap className="w-4 h-4" />
@@ -316,10 +325,10 @@ export const AdminDashboard: React.FC<Props> = ({
           type="button"
           id="tab-admin-age"
           onClick={() => setActiveTab('age')}
-          className={`px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
+          className={`shrink-0 whitespace-nowrap px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
             activeTab === 'age'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
+              ? 'rb-tab-on bg-purple-600 text-white shadow-xs'
+              : 'rb-lift bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
           }`}
         >
           <span>{lang === 'fr' ? 'Âge' : 'Age'}</span>
@@ -329,10 +338,10 @@ export const AdminDashboard: React.FC<Props> = ({
           type="button"
           id="tab-admin-forum"
           onClick={() => setActiveTab('forum')}
-          className={`px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
+          className={`shrink-0 whitespace-nowrap px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
             activeTab === 'forum'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
+              ? 'rb-tab-on bg-purple-600 text-white shadow-xs'
+              : 'rb-lift bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
           }`}
         >
           <span>{lang === 'fr' ? 'Entraide' : 'Community'}</span>
@@ -342,10 +351,10 @@ export const AdminDashboard: React.FC<Props> = ({
           type="button"
           id="tab-admin-stats"
           onClick={() => setActiveTab('stats')}
-          className={`px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
+          className={`shrink-0 whitespace-nowrap px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
             activeTab === 'stats'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
+              ? 'rb-tab-on bg-purple-600 text-white shadow-xs'
+              : 'rb-lift bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
           }`}
         >
           <BarChart3 className="w-4 h-4" />
@@ -356,10 +365,10 @@ export const AdminDashboard: React.FC<Props> = ({
             type="button"
             id="tab-admin-paths"
             onClick={() => setActiveTab('paths')}
-            className={`px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
               activeTab === 'paths'
-                ? 'bg-purple-600 text-white shadow-xs'
-                : 'bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
+                ? 'rb-tab-on bg-purple-600 text-white shadow-xs'
+                : 'rb-lift bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
             }`}
           >
             <Route className="w-4 h-4" />
@@ -377,7 +386,7 @@ export const AdminDashboard: React.FC<Props> = ({
             <div className="flex flex-wrap items-center gap-3 flex-1">
               {/* Search */}
               <div className="relative min-w-[240px] flex-1 max-w-md">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 z-10 pointer-events-none" />
                 <input
                   id="input-search-courses"
                   type="text"
@@ -422,7 +431,7 @@ export const AdminDashboard: React.FC<Props> = ({
                 setEditingCourse(null);
                 setCourseModalOpen(true);
               }}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white text-xs font-bold transition shadow-sm"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rb-lift rounded-2xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white text-xs font-bold transition shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>{t.admin.newCourseBtn}</span>
@@ -490,7 +499,7 @@ export const AdminDashboard: React.FC<Props> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4">
-              {filteredCourses.map((course) => {
+              {filteredCourses.map((course, idx) => {
                 const missingEn = isCourseMissingEn(course);
                 const totalLessons = course.modules?.reduce((acc, m) => acc + m.lessonCount, 0) || 0;
 
@@ -498,7 +507,9 @@ export const AdminDashboard: React.FC<Props> = ({
                   <div
                     key={course.id}
                     id={`admin-course-row-${course.id}`}
-                    className="bg-[var(--color-card-bg)] rounded-3xl border border-[var(--color-card-border)] p-5 shadow-xs hover:border-purple-500/40 transition flex flex-col md:flex-row md:items-center justify-between gap-4"
+                    style={{ animationDelay: `${Math.min(idx, 10) * 50}ms` }}
+                    {...tilt3DHandlers(2.5)}
+                    className="rb-tilt rb-rise bg-[var(--color-card-bg)] rounded-3xl border border-[var(--color-card-border)] p-5 shadow-xs hover:border-purple-500/40 transition flex flex-col md:flex-row md:items-center justify-between gap-4"
                   >
                     {/* Left: Metadata & Titles */}
                     <div className="space-y-2 flex-1 min-w-0">

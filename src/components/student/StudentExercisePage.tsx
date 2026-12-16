@@ -267,34 +267,35 @@ const CodeExercisePage: React.FC<Props> = ({
       className="flex-1 flex flex-col min-h-[calc(100vh-80px)] bg-[var(--color-bg-app)] text-[var(--color-text-main)]"
     >
       {/* Top Header Bar */}
-      <header className="sticky top-20 z-30 bg-[var(--color-card-bg)] border-b border-[var(--color-card-border)] px-4 sm:px-6 py-3.5 shadow-2xs backdrop-blur-md">
+      <header className="sticky top-[114px] md:top-20 z-30 bg-[var(--color-card-bg)] border-b border-[var(--color-card-border)] px-4 sm:px-6 py-3.5 shadow-2xs backdrop-blur-md">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           {/* Left: Back button + Context */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1 basis-full sm:basis-auto">
             <button
               id="btn-exercise-back-lesson"
               type="button"
               onClick={onBackToLesson}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--color-card-border)] text-xs font-semibold text-[var(--color-text-main)] hover:bg-[var(--color-bg-app)] transition active:scale-95 shadow-2xs"
+              className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--color-card-border)] text-xs font-semibold text-[var(--color-text-main)] hover:bg-[var(--color-bg-app)] transition active:scale-95 shadow-2xs"
+              aria-label={t.exercise.backToLesson}
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{t.exercise.backToLesson}</span>
+              <span className="hidden sm:inline">{t.exercise.backToLesson}</span>
             </button>
 
             <div className="hidden sm:block h-5 w-px bg-slate-200 dark:bg-slate-700" />
 
-            <div className="flex flex-col">
-              <span className="text-[11px] font-semibold text-[var(--color-accent-blue)]">
+            <div className="flex flex-col min-w-0">
+              <span className="text-[11px] font-semibold text-[var(--color-accent-blue)] truncate">
                 {courseTranslation.title} • Module {lesson.position}
               </span>
-              <h1 className="text-xs sm:text-sm font-bold text-[var(--color-text-main)] truncate max-w-[280px] sm:max-w-md">
+              <h1 className="text-xs sm:text-sm font-bold text-[var(--color-text-main)] truncate sm:max-w-md">
                 {lessonTranslation.title}
               </h1>
             </div>
           </div>
 
           {/* Right: Language indicator + Quota Pill + Main CTA */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
             {/* Language Tag */}
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-mono font-semibold border border-slate-200 dark:border-slate-700">
               <FileCode className="w-3.5 h-3.5 text-[var(--color-accent-blue)]" />
@@ -304,7 +305,7 @@ const CodeExercisePage: React.FC<Props> = ({
             {/* Daily Hint Quota Pill */}
             <div
               id="hint-quota-counter-pill"
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-semibold border transition ${
+              className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-semibold border transition ${
                 quota.remaining > 5
                   ? 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400'
                   : quota.remaining > 0
@@ -315,7 +316,8 @@ const CodeExercisePage: React.FC<Props> = ({
             >
               <Lightbulb className="w-3.5 h-3.5" />
               <span>
-                <strong className="font-mono">{quota.remaining}</strong>/20 {t.exercise.hintsRemaining}
+                <strong className="font-mono">{quota.remaining}</strong>/20 <span className="hidden sm:inline">{t.exercise.hintsRemaining}</span>
+                <span className="sr-only sm:hidden">{t.exercise.hintsRemaining}</span>
               </span>
             </div>
 
@@ -336,7 +338,7 @@ const CodeExercisePage: React.FC<Props> = ({
               type="button"
               onClick={handleRunCode}
               disabled={isExecuting}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              className="ml-auto sm:ml-0 whitespace-nowrap inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isExecuting ? (
                 <>
@@ -346,7 +348,8 @@ const CodeExercisePage: React.FC<Props> = ({
               ) : (
                 <>
                   <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>{t.exercise.runCodeBtn}</span>
+                  <span className="hidden sm:inline">{t.exercise.runCodeBtn}</span>
+                  <span className="sm:hidden">{lang === 'en' ? 'Run' : 'Exécuter'}</span>
                 </>
               )}
             </button>

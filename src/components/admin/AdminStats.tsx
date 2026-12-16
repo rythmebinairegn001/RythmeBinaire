@@ -3,13 +3,14 @@ import { PreferredLanguage } from '../../types/database';
 import { AdminStats as Stats, courseLabel, loadAdminStats } from '../../services/statsService';
 import { formatGnf } from '../../services/schoolService';
 import { AudienceResult, completionRate, loadAudience } from '../../services/analyticsService';
+import { tilt3DHandlers } from '../../hooks/useTilt3D';
 
 interface Props {
   lang: PreferredLanguage;
 }
 
 const Tile: React.FC<{ label: string; value: string | number; hint?: string }> = ({ label, value, hint }) => (
-  <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+  <div className="rb-tilt rounded-2xl bg-white border border-slate-200 p-4 shadow-sm hover:shadow-md" {...tilt3DHandlers(6)}>
     <p className="text-[11px] font-semibold text-slate-500">{label}</p>
     <p className="font-display text-2xl font-bold text-slate-900 mt-1">{value}</p>
     {hint && <p className="text-[11px] text-slate-400 mt-0.5">{hint}</p>}

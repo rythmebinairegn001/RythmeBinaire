@@ -9,6 +9,7 @@ import { PublicCourseItem } from '../../data/coursesData';
 import { reportUnderage } from '../../services/ageService';
 import { TutoringTeacherPanel } from './TutoringTeacherPanel';
 import { NotificationsPanel } from '../student/NotificationsPanel';
+import { useTilt3D, tilt3DHandlers } from '../../hooks/useTilt3D';
 import {
   Activity,
   ClassOverview,
@@ -45,7 +46,7 @@ interface Props {
 const inputCls =
   'w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-slate-900';
 const btnCls =
-  'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition disabled:opacity-50';
+  'rb-lift inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition disabled:opacity-50';
 
 function fmtDate(iso: string | null, fr: boolean): string {
   if (!iso) return '—';
@@ -125,7 +126,7 @@ export const OverviewTable: React.FC<{
                   ) : (
                     <div className="flex items-center gap-2">
                       <div className="h-2 flex-1 rounded-full bg-slate-100 overflow-hidden">
-                        <div className="h-full bg-emerald-500" style={{ width: `${r.percent}%` }} />
+                        <div className="rb-bar h-full rounded-full" style={{ width: `${r.percent}%` }} />
                       </div>
                       <span className="text-xs tabular-nums w-9 text-right">{r.percent} %</span>
                     </div>
@@ -248,15 +249,23 @@ export const TeacherSpace: React.FC<Props> = ({ user, lang, courses, onBack }) =
     }
   };
 
+  const headerTilt = useTilt3D(4);
+
   return (
-    <div id="teacher-space" className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 space-y-6">
+    <div id="teacher-space" className="rb-enter max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 space-y-6">
       <button type="button" onClick={onBack} className={btnCls}>
         <ArrowLeft className="w-3.5 h-3.5" /> {fr ? 'Retour' : 'Back'}
       </button>
 
-      <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2">
-        <h1 className="font-display text-2xl font-bold text-slate-900 flex items-center gap-2">
-          <Users className="w-6 h-6 text-emerald-600" />
+      <div
+        className="rb-tilt rb-hero-banner bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2"
+        onMouseMove={headerTilt.onMouseMove}
+        onMouseLeave={headerTilt.onMouseLeave}
+      >
+        <h1 className="font-display text-2xl font-bold text-slate-900 flex items-center gap-3">
+          <span className="rb-icon3d">
+            <Users className="w-5 h-5" />
+          </span>
           {fr ? 'Espace professeur' : 'Teacher space'}
         </h1>
         <p className="text-sm text-slate-600 leading-relaxed">
@@ -300,9 +309,10 @@ export const TeacherSpace: React.FC<Props> = ({ user, lang, courses, onBack }) =
       {loading && <p className="text-sm text-slate-500">{fr ? 'Chargement…' : 'Loading…'}</p>}
       {!loading && !loadError && classes.length === 0 && <p className="text-sm text-slate-500">{fr ? "Tu n'as pas encore de classe." : "You don't have any class yet."}</p>}
 
-      {classes.map((c) => (
+      {classes.map((c, i) => (
         <ClassCard
           key={c.id}
+          index={i}
           cls={c}
           user={user}
           lang={lang}
@@ -326,11 +336,12 @@ const ClassCard: React.FC<{
   user: UserProfile;
   lang: PreferredLanguage;
   courses: PublicCourseItem[];
+  index?: number;
   open: boolean;
   onToggle: () => void;
   onToggleOpenCode: () => void;
   onDelete: () => void;
-}> = ({ cls, user, lang, courses, open, onToggle, onToggleOpenCode, onDelete }) => {
+}> = ({ cls, user, lang, courses, index = 0, open, onToggle, onToggleOpenCode, onDelete }) => {
   const fr = lang === 'fr';
   const [students, setStudents] = useState<ClassStudent[]>([]);
   const [completions, setCompletions] = useState<Completion[]>([]);
@@ -396,14 +407,18 @@ const ClassCard: React.FC<{
   };
 
   return (
-    <section className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+    <section
+      className={`rb-rise bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden ${open ? '' : 'rb-tilt hover:shadow-md'}`}
+      style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}
+      {...(open ? {} : tilt3DHandlers(3))}
+    >
       <div className="p-5 flex flex-wrap items-center gap-3 justify-between">
         <button type="button" onClick={onToggle} className="text-left">
           <h2 className="font-display text-lg font-bold text-slate-900">{cls.name}</h2>
           <p className="text-xs text-slate-500">{open ? (fr ? 'Cliquer pour replier' : 'Click to collapse') : fr ? 'Cliquer pour ouvrir le suivi' : 'Click to open the follow-up'}</p>
         </button>
         <div className="flex items-center gap-2">
-          <span className="font-mono text-lg font-bold tracking-widest px-3 py-1 rounded-xl bg-slate-900 text-white" aria-label={fr ? 'Code de la classe' : 'Class code'}>
+          <span className="rb-key3d text-lg" aria-label={fr ? 'Code de la classe' : 'Class code'}>
             {cls.join_code}
           </span>
           <button type="button" className={btnCls} onClick={copyCode}>

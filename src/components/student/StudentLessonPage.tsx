@@ -85,15 +85,15 @@ export const StudentLessonPage: React.FC<Props> = ({
           id="btn-back-to-course-from-lesson"
           type="button"
           onClick={onBackToCourse}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition"
+          className="min-w-0 inline-flex items-center gap-2 text-xs font-semibold text-left text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>
+          <ArrowLeft className="w-4 h-4 shrink-0" />
+          <span className="truncate">
             {t.student.backToCourse} : {courseTranslation.title}
           </span>
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Mansara AI : l'IA connaît le cours et la leçon ouverts (visible seulement si le chat intégré est branché) */}
           {getAssistantUrl() !== null && (
             <button
@@ -102,11 +102,12 @@ export const StudentLessonPage: React.FC<Props> = ({
               className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--color-card-bg)] border border-[var(--color-card-border)] text-[var(--color-text-main)] hover:opacity-80 transition"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>{lang === 'en' ? 'Ask Mansara AI' : 'Demander à Mansara AI'}</span>
+              <span className="hidden sm:inline">{lang === 'en' ? 'Ask Mansara AI' : 'Demander à Mansara AI'}</span>
+              <span className="sm:hidden">Mansara</span>
             </button>
           )}
           {/* Lesson counter badge */}
-          <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-[var(--color-card-bg)] border border-[var(--color-card-border)] text-[var(--color-text-muted)]">
+          <span className="whitespace-nowrap text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-[var(--color-card-bg)] border border-[var(--color-card-border)] text-[var(--color-text-muted)]">
             Leçon {currentIndex + 1} / {allCourseLessons.length}
           </span>
         </div>
