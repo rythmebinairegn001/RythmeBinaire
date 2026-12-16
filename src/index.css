@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Les classes `dark:` suivent le thème choisi sur le site (classe .dark sur <html>),
+   et non le réglage clair/sombre du téléphone ou de l'ordinateur. Sans cette ligne,
+   un site en mode sombre sur un appareil en mode clair affichait du texte foncé sur fond foncé. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
   :root {
     --color-bg-app: #F7F5EF;
@@ -454,6 +459,24 @@ html.dark {
   .text-sky-700, .text-sky-800, .text-sky-900 { color: #7dd3fc !important; }
   .text-orange-600, .text-orange-700, .text-orange-800 { color: #fdba74 !important; }
   .text-violet-800 { color: #c4b5fd !important; }
+
+  /* Teintes foncées oubliées (texte quasi noir sur fond sombre) */
+  .text-amber-800, .text-amber-800\/80, .text-amber-900\/90, .text-amber-950 { color: #fcd34d !important; }
+  .text-emerald-950, .text-emerald-800\/80, .text-emerald-800\/70 { color: #86efac !important; }
+  .text-rose-900, .text-rose-950, .text-red-900, .text-red-950 { color: #fda4af !important; }
+  .text-blue-800, .text-blue-950 { color: #93c5fd !important; }
+  .bg-purple-100 { background-color: rgba(168, 85, 247, 0.16) !important; }
+  .bg-blue-100\/80 { background-color: rgba(78, 163, 230, 0.14) !important; }
+  .bg-emerald-100\/80 { background-color: rgba(62, 207, 110, 0.16) !important; }
+  .bg-slate-200\/80, .bg-zinc-300 { background-color: rgba(148, 163, 184, 0.22) !important; }
+  /* Bordures pâles restées très claires sur fond sombre */
+  .border-slate-300, .border-zinc-300, .border-zinc-200\/70 { border-color: var(--color-border) !important; }
+  .border-red-200, .border-rose-300 { border-color: rgba(248, 113, 113, 0.35) !important; }
+  .border-amber-300 { border-color: rgba(245, 199, 68, 0.4) !important; }
+  .border-emerald-300 { border-color: rgba(62, 207, 110, 0.4) !important; }
+  .border-indigo-200, .border-indigo-300, .border-purple-200 { border-color: rgba(129, 140, 248, 0.35) !important; }
+  .border-orange-200 { border-color: rgba(251, 146, 60, 0.35) !important; }
+  .border-sky-200 { border-color: rgba(78, 163, 230, 0.35) !important; }
 }
 
 /* Mode clair : deux rouges/oranges un peu pâles sur fond blanc (contraste 3.6-3.8 -> plus de 5) */

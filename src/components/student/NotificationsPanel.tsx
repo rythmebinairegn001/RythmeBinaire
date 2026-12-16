@@ -31,10 +31,17 @@ export const NotificationsView: React.FC<{
       </div>
       <ul className="space-y-2">
         {items.slice(0, 6).map((n) => (
-          <li key={n.id} className={`rounded-xl border px-3 py-2 text-sm ${n.read_at ? 'bg-white border-slate-200 text-slate-600' : 'bg-emerald-50 border-emerald-200 text-emerald-950'}`}>
+          <li
+            key={n.id}
+            className={`rounded-xl border px-3 py-2 text-sm ${
+              n.read_at
+                ? 'bg-[var(--color-card-bg)] border-[var(--color-card-border)] text-[var(--color-text-muted)]'
+                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-100'
+            }`}
+          >
             <div className="flex justify-between gap-3">
               <span className="font-semibold">{n.title}</span>
-              <span className="text-[11px] text-slate-500 shrink-0">{timeAgo(n.created_at, lang, now)}</span>
+              <span className="text-[11px] text-[var(--color-text-subtle)] shrink-0">{timeAgo(n.created_at, lang, now)}</span>
             </div>
             {n.body && <p className="text-xs mt-0.5 whitespace-pre-wrap break-words">{n.body}</p>}
           </li>
