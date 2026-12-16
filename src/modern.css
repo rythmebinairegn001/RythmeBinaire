@@ -241,6 +241,35 @@ html:not(.dark) #student-dashboard .bg-white:not(section) {
   background: radial-gradient(520px 220px at 0% 0%, rgba(190, 242, 100, 0.14), transparent 70%), radial-gradient(420px 200px at 100% 100%, rgba(245, 199, 68, 0.1), transparent 70%);
 }
 
+/* ---------- Quiz : retournement de la correction, carte résultat en relief ---------- */
+.rb-flip {
+  transform-style: preserve-3d;
+  animation: rb-flip-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes rb-flip-in {
+  from { opacity: 0; transform: perspective(700px) rotateX(-16deg) translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+html[data-fx='lite'] .rb-flip { animation: none; }
+
+.rb-result3d {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: rb-result-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes rb-result-pop {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+html[data-fx='lite'] .rb-result3d { animation: none; }
+.rb-result3d .rb-spark { position: absolute; pointer-events: none; transform-style: preserve-3d; }
+html[data-fx='full'] .rb-result3d .rb-spark { animation: rb-bob 3.2s ease-in-out infinite; }
+html[data-fx='lite'] .rb-result3d .rb-spark { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-flip, .rb-result3d { animation: none !important; }
+}
+
 /* ---------- Lisibilité en mode clair (pages de l'espace élève) ---------- */
 html:not(.dark) main .text-slate-500,
 html:not(.dark) main .text-slate-400 { color: #4d5d71; }

@@ -290,12 +290,14 @@ export default function App() {
           handleLanguageChange(data.preferred_language as PreferredLanguage);
         }
       } else {
-        // Fallback using auth user metadata with strict default role 'eleve'
+        // Secours si la ligne n'existe pas encore côté serveur : rôle TOUJOURS 'eleve'.
+        // `metadata` vient de l'utilisateur à l'inscription (user_metadata) et n'est pas fiable :
+        // ne jamais en tirer le rôle, même si le site est hors-ligne à ce moment-là.
         const fallbackProfile: UserProfile = {
           id: userId,
           email: authEmail,
           full_name: (metadata.full_name as string) || authEmail.split('@')[0],
-          role: (metadata.role as 'eleve' | 'admin') || 'eleve',
+          role: 'eleve',
           preferred_language: (metadata.preferred_language as PreferredLanguage) || 'fr',
           created_at: new Date().toISOString(),
           status: 'active',

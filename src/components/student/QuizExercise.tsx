@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, CheckCircle2, ChevronRight, RotateCcw, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ChevronRight, RotateCcw, Sparkle, XCircle } from 'lucide-react';
 import { DetailedLesson } from '../../data/lessonsData';
 import { PublicCourseItem } from '../../data/coursesData';
 import { PreferredLanguage } from '../../types/database';
 import { DEFAULT_PASS_PERCENT, correctSet, isQuestionCorrect, parseQuiz, scoreQuiz } from '../../data/quiz';
 import { recordQuizAttempt } from '../../services/quizAttemptService';
+import { tilt3DHandlers } from '../../hooks/useTilt3D';
 
 interface Props {
   course: PublicCourseItem;
@@ -115,12 +116,16 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
   };
 
   return (
-    <div className="flex-1 max-w-3xl w-full mx-auto p-4 md:p-6 space-y-5">
+    <div className="rb-enter flex-1 max-w-3xl w-full mx-auto p-4 md:p-6 space-y-5">
       <div className="space-y-1">
-        <button type="button" onClick={onBackToLesson} className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800">
+        <button
+          type="button"
+          onClick={onBackToLesson}
+          className="inline-flex items-center gap-1 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition"
+        >
           <ArrowLeft className="w-3.5 h-3.5" /> {t.back}
         </button>
-        <p className="text-[11px] uppercase tracking-wide text-slate-400">{courseTitle}</p>
+        <p className="text-[11px] uppercase tracking-wide text-[var(--color-text-subtle)]">{courseTitle}</p>
         <h1 className="text-lg font-bold text-[var(--color-text-main)]">
           {t.title} — {lessonTitle}
         </h1>
@@ -131,27 +136,38 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
         const mine = picks[qi] || [];
         const ok = checked && isQuestionCorrect(q, mine);
         const want = correctSet(q);
+        const tilt = tilt3DHandlers(5);
         return (
           <section
             key={qi}
-            className={`rounded-2xl border p-4 space-y-3 bg-white ${
-              checked ? (ok ? 'border-emerald-300' : 'border-rose-300') : 'border-slate-200'
+            className={`rb-tilt rounded-2xl border p-4 space-y-3 bg-[var(--color-card-bg)] transition-shadow ${
+              checked ? (ok ? 'border-emerald-400/60 shadow-[0_0_0_1px_rgba(52,211,153,0.15)]' : 'border-rose-400/60 shadow-[0_0_0_1px_rgba(251,113,133,0.15)]') : 'border-[var(--color-card-border)] hover:shadow-md'
             }`}
+            onMouseMove={tilt.onMouseMove}
+            onMouseLeave={tilt.onMouseLeave}
           >
             <div className="space-y-0.5">
-              <p className="text-sm font-semibold text-slate-900">
+              <p className="text-sm font-semibold text-[var(--color-text-main)]">
                 {qi + 1}. {q.q}
               </p>
-              <p className="text-[11px] text-slate-400">{multi ? t.many : t.one}</p>
+              <p className="text-[11px] text-[var(--color-text-subtle)]">{multi ? t.many : t.one}</p>
             </div>
             <div className="space-y-2" role={multi ? 'group' : 'radiogroup'} aria-label={q.q}>
               {q.options.map((opt, oi) => {
                 const selected = mine.includes(oi);
                 const isRight = want.includes(oi);
-                let tone = selected ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 hover:bg-slate-50';
-                if (checked) tone = isRight ? 'border-emerald-400 bg-emerald-50' : selected ? 'border-rose-400 bg-rose-50' : 'border-slate-200 opacity-70';
+                let tone = selected
+                  ? 'border-[var(--color-accent-blue)] bg-[var(--color-accent-blue)]/10'
+                  : 'border-[var(--color-card-border)] hover:bg-[var(--color-bg-app)]';
+                if (checked) {
+                  tone = isRight
+                    ? 'border-emerald-400 bg-emerald-500/10'
+                    : selected
+                    ? 'border-rose-400 bg-rose-500/10'
+                    : 'border-[var(--color-card-border)] opacity-60';
+                }
                 return (
-                  <label key={oi} className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 text-sm cursor-pointer ${tone}`}>
+                  <label key={oi} className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 text-sm cursor-pointer transition-colors ${tone}`}>
                     <input
                       type={multi ? 'checkbox' : 'radio'}
                       name={`q-${qi}`}
@@ -160,13 +176,18 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
                       onChange={() => toggle(qi, oi, multi)}
                       className="mt-1"
                     />
-                    <span className="text-slate-800">{opt}</span>
+                    <span className="text-[var(--color-text-main)]">{opt}</span>
                   </label>
                 );
               })}
             </div>
             {checked && (
-              <div className={`text-xs rounded-xl px-3 py-2 ${ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}`}>
+              <div
+                key={ok ? 'ok' : 'ko'}
+                className={`rb-flip text-xs rounded-xl px-3 py-2 ${
+                  ok ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                }`}
+              >
                 <p className="font-semibold flex items-center gap-1">
                   {ok ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
                   {ok ? t.good : t.bad}
@@ -189,25 +210,46 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
             type="button"
             onClick={handleCheck}
             disabled={missing > 0}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold disabled:opacity-40"
+            className="px-5 py-2.5 rounded-xl bg-[var(--color-accent-blue)] text-white text-sm font-semibold disabled:opacity-40 hover:opacity-90 active:scale-95 transition"
           >
             {t.check}
           </button>
-          {missing > 0 && <p className="text-xs text-slate-500">{t.left(missing)}</p>}
+          {missing > 0 && <p className="text-xs text-[var(--color-text-muted)]">{t.left(missing)}</p>}
         </div>
       ) : (
         score && (
-          <div className={`rounded-2xl border p-4 space-y-3 ${score.passed ? 'border-emerald-300 bg-emerald-50' : 'border-amber-300 bg-amber-50'}`}>
-            <p className="text-sm font-bold text-slate-900">
+          <div
+            className={`rb-result3d rounded-2xl border p-5 space-y-3 overflow-hidden ${
+              score.passed
+                ? 'border-emerald-400/50 bg-gradient-to-br from-emerald-500/15 to-emerald-500/0'
+                : 'border-amber-400/50 bg-gradient-to-br from-amber-500/15 to-amber-500/0'
+            }`}
+          >
+            {score.passed && (
+              <>
+                <Sparkle className="rb-spark w-5 h-5 text-amber-400" style={{ left: '8%', top: '10%' }} />
+                <Sparkle className="rb-spark w-4 h-4 text-emerald-400" style={{ right: '10%', top: '18%', animationDelay: '-1.4s' }} />
+                <Sparkle className="rb-spark w-3.5 h-3.5 text-amber-300" style={{ right: '22%', bottom: '14%', animationDelay: '-2.2s' }} />
+              </>
+            )}
+            <p className="text-sm font-bold text-[var(--color-text-main)]">
               {t.score(score.correct, score.total)} ({score.percent} %)
             </p>
-            <p className="text-sm text-slate-700">{score.passed ? t.passed : t.failed(passPercent)}</p>
+            <p className="text-sm text-[var(--color-text-muted)]">{score.passed ? t.passed : t.failed(passPercent)}</p>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={handleRetry} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--color-card-border)] bg-[var(--color-card-bg)] text-xs font-semibold text-[var(--color-text-main)] hover:bg-[var(--color-bg-app)] transition"
+              >
                 <RotateCcw className="w-3.5 h-3.5" /> {t.retry}
               </button>
               {score.passed && onNextLesson && (
-                <button type="button" onClick={onNextLesson} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={onNextLesson}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 active:scale-95 transition"
+                >
                   {t.next} <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               )}

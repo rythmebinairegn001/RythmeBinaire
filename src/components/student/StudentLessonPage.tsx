@@ -15,6 +15,7 @@ import { DetailedLesson, getCourseLessonsList } from '../../data/lessonsData';
 import { StudentCourseProgress } from '../../services/studentService';
 import { MansaraChatDialog } from './MansaraChat';
 import { getAssistantUrl } from '../../services/assistantService';
+import { useTilt3D } from '../../hooks/useTilt3D';
 
 interface Props {
   course: PublicCourseItem;
@@ -44,6 +45,8 @@ export const StudentLessonPage: React.FC<Props> = ({
   const t = getTranslation(lang);
   const [marking, setMarking] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
+  const headerTilt = useTilt3D(4);
+  const exerciseTilt = useTilt3D(6);
 
   // Content translation with automatic fallback to FR
   const translation = lesson.translations[lang] || lesson.translations.fr;
@@ -73,7 +76,8 @@ export const StudentLessonPage: React.FC<Props> = ({
   return (
     <div
       id="student-lesson-page"
-      className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8"
+      key={lesson.id}
+      className="rb-enter w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8"
     >
       {/* Top Breadcrumb & Back */}
       <div className="flex items-center justify-between gap-4">
@@ -118,7 +122,11 @@ export const StudentLessonPage: React.FC<Props> = ({
       {/* Main Lesson Reader Card */}
       <article className="bg-[var(--color-card-bg)] rounded-3xl border border-[var(--color-card-border)] shadow-sm overflow-hidden">
         {/* Lesson Header */}
-        <div className="p-6 sm:p-8 bg-[var(--color-bg-app)]/60 border-b border-[var(--color-card-border)] space-y-3">
+        <div
+          className="rb-tilt p-6 sm:p-8 bg-[var(--color-bg-app)]/60 border-b border-[var(--color-card-border)] space-y-3"
+          onMouseMove={headerTilt.onMouseMove}
+          onMouseLeave={headerTilt.onMouseLeave}
+        >
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/10 text-[var(--color-accent-blue)] border border-blue-500/20">
               Module {lesson.moduleId.split('-').pop()} • Leçon {lesson.position}
@@ -145,7 +153,11 @@ export const StudentLessonPage: React.FC<Props> = ({
 
           {/* If lesson has code exercise, prompt action */}
           {lesson.exercise && (
-            <div className="mt-8 p-5 sm:p-6 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-3">
+            <div
+              className="rb-tilt mt-8 p-5 sm:p-6 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-3"
+              onMouseMove={exerciseTilt.onMouseMove}
+              onMouseLeave={exerciseTilt.onMouseLeave}
+            >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-amber-900 dark:text-amber-300 font-bold text-sm">
                   <Code2 className="w-4 h-4 text-amber-600 dark:text-amber-400" />
