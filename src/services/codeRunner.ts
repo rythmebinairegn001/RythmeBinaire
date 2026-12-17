@@ -95,7 +95,11 @@ async function runJs(code) {
     await new AsyncFunction('console', code)(fakeConsole);
     return { ok: true, stdout: out.join('\\n') };
   } catch (e) {
-    return { ok: false, stdout: out.join('\\n'), error: String((e && e.name) || 'Error') + ': ' + String((e && e.message) || e) };
+    var msg = String((e && e.name) || 'Error') + ': ' + String((e && e.message) || e);
+    // Ligne fautive : le moteur ajoute 2 lignes d'en-tête avant le code de l'élève.
+    var m = /<anonymous>:(\\d+):\\d+/.exec(String((e && e.stack) || ''));
+    if (m && Number(m[1]) - 2 >= 1) msg += ' (line ' + (Number(m[1]) - 2) + ')';
+    return { ok: false, stdout: out.join('\\n'), error: msg };
   }
 }
 `;

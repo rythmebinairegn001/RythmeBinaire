@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { describeRule } from '../../services/htmlRunner';
 import ReactMarkdown from 'react-markdown';
 import { preloadRunner } from '../../services/codeRunner';
@@ -19,12 +19,15 @@ import {
   ChevronRight,
   ShieldAlert,
   Flame,
+  Minus,
+  Plus,
 } from 'lucide-react';
 import { DetailedLesson } from '../../data/lessonsData';
 import { PublicCourseItem } from '../../data/coursesData';
 import { PreferredLanguage, UserProfile, AiHintRequest, ExerciseTest } from '../../types/database';
 import { getTranslation } from '../../lib/i18n';
 import { CodeEditor } from './CodeEditor';
+import { explainError } from '../../lib/explainError';
 import { QuizExercise } from './QuizExercise';
 import { QUIZ_TYPE } from '../../data/quiz';
 import {
@@ -91,6 +94,30 @@ const CodeExercisePage: React.FC<Props> = ({
   const [isExecuting, setIsExecuting] = useState(false);
   const [executionResult, setExecutionResult] = useState<ExecuteResponse | null>(null);
 
+  // Code tel qu'il était au moment de la dernière exécution (pour situer la ligne fautive).
+  const lastRunCode = useRef('');
+
+  // Taille du texte de l'éditeur, gardée d'une visite à l'autre.
+  const [editorFont, setEditorFont] = useState<number>(() => {
+    try {
+      const v = Number(localStorage.getItem('rb_editor_font'));
+      return v >= 11 && v <= 22 ? v : 14;
+    } catch {
+      return 14;
+    }
+  });
+  const changeEditorFont = (delta: number) => {
+    setEditorFont((f) => {
+      const next = Math.min(22, Math.max(11, f + delta));
+      try {
+        localStorage.setItem('rb_editor_font', String(next));
+      } catch {
+        /* stockage indisponible : la taille vaut pour cette visite */
+      }
+      return next;
+    });
+  };
+
   // Hint requesting state
   const [isRequestingHint, setIsRequestingHint] = useState(false);
   const [quotaErrorMessage, setQuotaErrorMessage] = useState<string | null>(null);
@@ -137,6 +164,15 @@ const CodeExercisePage: React.FC<Props> = ({
     }
   }, [code, exercise, user.id]);
 
+  // Erreur expliquée simplement + ligne fautive (seulement quand le code a planté, pas quand le résultat est juste faux)
+  const errorHelp = useMemo(() => {
+    if (!executionResult || !exercise || executionResult.status === 'pass') return null;
+    const raw = [executionResult.output, ...(executionResult.failed_tests || []).map((f) => f.message || '')].join('\n');
+    if (executionResult.status !== 'error' && !/Error|Erreur SQL|Temps d'exécution dépassé/.test(raw)) return null;
+    return explainError(raw, exercise.language, lang === 'en' ? 'en' : 'fr', lastRunCode.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [executionResult]);
+
   // Reset code to starter
   const handleResetCode = () => {
     if (window.confirm(lang === 'fr' ? 'Réinitialiser le code de départ ?' : 'Reset starter code?')) {
@@ -150,6 +186,7 @@ const CodeExercisePage: React.FC<Props> = ({
   const handleRunCode = async () => {
     if (!exercise || isExecuting) return;
 
+    lastRunCode.current = code;
     setIsExecuting(true);
     setQuotaErrorMessage(null);
 
@@ -647,20 +684,47 @@ const CodeExercisePage: React.FC<Props> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-3 text-xs text-[var(--color-text-muted)] font-mono">
-                <span>{code.split('\n').length} lignes</span>
-                <span className="hidden sm:inline">•</span>
-                <span className="hidden sm:inline">UTF-8</span>
+              <div className="flex items-center gap-2 sm:gap-3 text-xs text-[var(--color-text-muted)] font-mono">
+                <span className="hidden md:inline" title={lang === 'fr' ? 'Raccourci pour exécuter' : 'Shortcut to run'}>
+                  Ctrl + ↵ {lang === 'fr' ? 'pour exécuter' : 'to run'}
+                </span>
+                <span className="hidden md:inline">•</span>
+                <span>{code.split('\n').length} {lang === 'fr' ? 'lignes' : 'lines'}</span>
+                <div className="flex items-center rounded-lg border border-[var(--color-card-border)] overflow-hidden" role="group" aria-label={lang === 'fr' ? 'Taille du texte' : 'Text size'}>
+                  <button
+                    type="button"
+                    onClick={() => changeEditorFont(-1)}
+                    disabled={editorFont <= 11}
+                    className="px-1.5 py-1 hover:bg-[var(--color-bg-app)] disabled:opacity-40"
+                    aria-label={lang === 'fr' ? 'Texte plus petit' : 'Smaller text'}
+                  >
+                    <Minus className="w-3 h-3" />
+                  </button>
+                  <span className="px-1 select-none" aria-hidden="true">A</span>
+                  <button
+                    type="button"
+                    onClick={() => changeEditorFont(1)}
+                    disabled={editorFont >= 22}
+                    className="px-1.5 py-1 hover:bg-[var(--color-bg-app)] disabled:opacity-40"
+                    aria-label={lang === 'fr' ? 'Texte plus grand' : 'Larger text'}
+                  >
+                    <Plus className="w-3 h-3" />
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* Embedded Interactive CodeMirror Editor */}
-            <div className="w-full h-[360px] sm:h-[400px]">
+            <div className="w-full">
               <CodeEditor
                 value={code}
                 onChange={(val) => setCode(val)}
                 language={exercise.language}
                 themeMode="dark"
+                errorLine={errorHelp?.line ?? null}
+                onRun={handleRunCode}
+                fontSize={editorFont}
+                uiLang={lang === 'en' ? 'en' : 'fr'}
               />
             </div>
           </div>
@@ -720,6 +784,29 @@ const CodeExercisePage: React.FC<Props> = ({
                 </div>
               )}
             </div>
+
+            {/* Erreur expliquée simplement, au-dessus du message technique */}
+            {errorHelp && (
+              <div
+                id="exercise-error-help"
+                className="rb-flip rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 space-y-1.5"
+                role="status"
+              >
+                <p className="text-sm font-bold text-[var(--color-text-main)] flex items-start gap-2">
+                  <Lightbulb className="w-4 h-4 mt-0.5 shrink-0 text-amber-500" />
+                  <span>
+                    {errorHelp.title}
+                    {errorHelp.line ? (
+                      <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-300 text-[11px] font-mono font-semibold align-middle">
+                        {lang === 'fr' ? 'ligne' : 'line'} {errorHelp.line}
+                      </span>
+                    ) : null}
+                  </span>
+                </p>
+                <p className="text-sm text-[var(--color-text-muted)] pl-6">{errorHelp.detail}</p>
+                {errorHelp.tip && <p className="text-sm text-[var(--color-text-main)] pl-6">👉 {errorHelp.tip}</p>}
+              </div>
+            )}
 
             {/* Console Output Screen */}
             <div
