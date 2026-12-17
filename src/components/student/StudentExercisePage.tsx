@@ -30,6 +30,8 @@ import { CodeEditor } from './CodeEditor';
 import { explainError } from '../../lib/explainError';
 import { QuizExercise } from './QuizExercise';
 import { QUIZ_TYPE } from '../../data/quiz';
+import { PromptExercise } from './PromptExercise';
+import { PROMPT_TYPE } from '../../data/promptTask';
 import {
   executeCode,
   requestAiHint,
@@ -978,6 +980,16 @@ export const StudentExercisePage: React.FC<Props> = (props) =>
     <QuizExercise
       course={props.course}
       lesson={props.lesson}
+      lang={props.lang}
+      onBackToLesson={props.onBackToLesson}
+      onLessonCompleted={props.onLessonCompleted}
+      onNextLesson={props.onNextLesson}
+    />
+  ) : props.lesson.exercise?.type === PROMPT_TYPE ? (
+    <PromptExercise
+      course={props.course}
+      lesson={props.lesson}
+      userId={props.user.id}
       lang={props.lang}
       onBackToLesson={props.onBackToLesson}
       onLessonCompleted={props.onLessonCompleted}

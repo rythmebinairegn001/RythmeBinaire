@@ -65,6 +65,15 @@ export const QuizEditor: React.FC<Props> = ({ value, onChange, accent = 'amber' 
 
           <input type="text" value={q.q} onChange={(e) => update(qi, { q: e.target.value })} placeholder="Énoncé de la question" aria-label={`Question ${qi + 1}`} className={`${field} ${ring} font-medium`} />
 
+          <textarea
+            value={q.context || ''}
+            onChange={(e) => update(qi, { context: e.target.value })}
+            rows={(q.context || '').trim() ? 4 : 1}
+            placeholder="Document à examiner (facultatif) : une réponse d’IA, un message reçu… — utile pour les missions détective"
+            aria-label={`Document à examiner ${qi + 1}`}
+            className={`${field} ${ring} font-mono resize-y`}
+          />
+
           <div className="space-y-2">
             <p className="text-[11px] text-[var(--color-text-muted)]">Coche la ou les bonnes réponses (plusieurs cases = l’élève devra toutes les cocher).</p>
             {q.options.map((o, oi) => (

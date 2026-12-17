@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { DetailedLesson } from '../../data/lessonsData';
 import { QuizEditor } from './QuizEditor';
+import { PromptTaskEditor } from './PromptTaskEditor';
+import { PromptDraft, emptyPromptDraft, parsePromptTask, promptDraftProblem, promptDraftToTask, promptTaskToDraft } from '../../data/promptTask';
 import { DEFAULT_PASS_PERCENT, QuizDraftQuestion, draftProblem, draftToQuiz, emptyDraftQuestion, parseQuiz, quizToDraft } from '../../data/quiz';
 import { ExerciseTest, PreferredLanguage } from '../../types/database';
 import { getTranslation } from '../../lib/i18n';
@@ -62,7 +64,9 @@ export const ExerciseModal: React.FC<Props> = ({
   const [tests, setTests] = useState<ExerciseTest[]>([]);
 
   // Type d'exercice : atelier de code ou quiz (questions à choix multiples)
-  const [kind, setKind] = useState<'code' | 'quiz'>('code');
+  const [kind, setKind] = useState<'code' | 'quiz' | 'prompt'>('code');
+  const [promptFr, setPromptFr] = useState<PromptDraft>(emptyPromptDraft());
+  const [promptEn, setPromptEn] = useState<PromptDraft | null>(null);
   const [quizFr, setQuizFr] = useState<QuizDraftQuestion[]>([]);
   const [quizEn, setQuizEn] = useState<QuizDraftQuestion[]>([]);
   const [passPercent, setPassPercent] = useState<number>(DEFAULT_PASS_PERCENT);
@@ -74,7 +78,20 @@ export const ExerciseModal: React.FC<Props> = ({
       setQuizFr([]);
       setQuizEn([]);
       setPassPercent(DEFAULT_PASS_PERCENT);
-      if (ex && ex.type === 'quiz') {
+      setPromptFr(emptyPromptDraft());
+      setPromptEn(null);
+      if (ex && ex.type === 'prompt') {
+        setHasExercise(true);
+        setKind('prompt');
+        setPromptFr(promptTaskToDraft(parsePromptTask(ex.instructions?.fr)));
+        const en = parsePromptTask(ex.instructions?.en);
+        setPromptEn(en ? promptTaskToDraft(en) : null);
+        setLanguage('prompt');
+        setStarterCode('');
+        setInstructionsFr('');
+        setInstructionsEn('');
+        setTests([]);
+      } else if (ex && ex.type === 'quiz') {
         const fr = parseQuiz(ex.instructions?.fr);
         setHasExercise(true);
         setKind('quiz');
@@ -167,6 +184,38 @@ export const ExerciseModal: React.FC<Props> = ({
       if (!hasExercise) {
         // Disabled exercise
         await onSaveExercise(undefined, []);
+        onClose();
+        return;
+      }
+
+      if (kind === 'prompt') {
+        const problem = promptDraftProblem(promptFr);
+        if (problem) {
+          setErrorMsg(`Atelier en français : ${problem}.`);
+          setActiveTab('fr');
+          setSaving(false);
+          return;
+        }
+        const problemEn = promptEn ? promptDraftProblem(promptEn) : null;
+        if (problemEn) {
+          setErrorMsg(`Atelier en anglais : ${problemEn}.`);
+          setActiveTab('en');
+          setSaving(false);
+          return;
+        }
+        const pId = lesson.exercise?.id || `ex-${lesson.id}`;
+        const pData: DetailedLesson['exercise'] = {
+          id: pId,
+          type: 'prompt',
+          language: 'prompt',
+          starter_code: '',
+          instructions: {
+            fr: JSON.stringify(promptDraftToTask(promptFr)),
+            en: promptEn ? JSON.stringify(promptDraftToTask(promptEn)) : undefined,
+          },
+        };
+        await saveExerciseTestsAdmin(pId, []);
+        await onSaveExercise(pData, []);
         onClose();
         return;
       }
@@ -318,8 +367,8 @@ export const ExerciseModal: React.FC<Props> = ({
             <>
               <div className="p-4 rounded-2xl bg-[var(--color-bg-app)] border border-[var(--color-card-border)] flex flex-wrap items-center gap-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)]">Type d’exercice</span>
-                <div className="flex gap-2" role="radiogroup" aria-label="Type d’exercice">
-                  {([['code', 'Atelier de code'], ['quiz', 'Quiz (questions à choix)']] as const).map(([k, label]) => (
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Type d’exercice">
+                  {([['code', 'Atelier de code'], ['quiz', 'Quiz (questions à choix)'], ['prompt', 'Atelier IA (prompt corrigé par Mansara)']] as const).map(([k, label]) => (
                     <button
                       key={k}
                       type="button"
@@ -417,13 +466,34 @@ export const ExerciseModal: React.FC<Props> = ({
                       }`}
                     >
                       <span>🇬🇧 English</span>
-                      {(kind === 'quiz' ? quizEn.length === 0 : !instructionsEn.trim()) && (
+                      {(kind === 'quiz' ? quizEn.length === 0 : kind === 'prompt' ? !promptEn : !instructionsEn.trim()) && (
                         <span className="w-2 h-2 rounded-full bg-amber-400" title="Non traduit" />
                       )}
                     </button>
                   </div>
                 </div>
 
+                {kind === 'prompt' && activeTab === 'fr' && <PromptTaskEditor value={promptFr} onChange={setPromptFr} accent="amber" />}
+                {kind === 'prompt' && activeTab === 'en' && (
+                  <div className="space-y-3">
+                    {promptEn ? (
+                      <>
+                        <PromptTaskEditor value={promptEn} onChange={setPromptEn} accent="purple" />
+                        <button type="button" onClick={() => setPromptEn(null)} className="px-3 py-1.5 rounded-xl border border-[var(--color-card-border)] text-xs font-semibold text-red-600">
+                          Retirer la version anglaise
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setPromptEn({ ...promptFr, criteria: promptFr.criteria.map((c) => ({ ...c })) })}
+                        className="px-3 py-1.5 rounded-xl border border-[var(--color-card-border)] text-xs font-semibold"
+                      >
+                        Copier l’atelier français pour le traduire
+                      </button>
+                    )}
+                  </div>
+                )}
                 {kind === 'quiz' && activeTab === 'fr' && <QuizEditor value={quizFr} onChange={setQuizFr} accent="amber" />}
                 {kind === 'quiz' && activeTab === 'en' && (
                   <div className="space-y-3">

@@ -1,4 +1,4 @@
-import { Code2, Globe2, FileSpreadsheet, Terminal } from 'lucide-react';
+import { Code2, Globe2, FileSpreadsheet, Terminal, BrainCircuit } from 'lucide-react';
 import type { CourseTrack } from '../types/database';
 
 /**
@@ -19,6 +19,12 @@ export interface TrackInfo {
 }
 
 export const TRACKS: TrackInfo[] = [
+  {
+    id: 'ia', fr: 'Intelligence artificielle', en: 'Artificial intelligence', icon: BrainCircuit,
+    badge: 'bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200/80',
+    badgeTheme: 'bg-fuchsia-500/10 text-fuchsia-600 border border-fuchsia-500/20',
+    pillActive: 'bg-fuchsia-600 text-white shadow-xs font-bold',
+  },
   {
     id: 'coder', fr: 'Coder', en: 'Coding', icon: Code2,
     badge: 'bg-blue-50 text-blue-700 border border-blue-200/80',
@@ -46,7 +52,7 @@ export const TRACKS: TrackInfo[] = [
 ];
 
 export function trackInfo(id: string | undefined | null): TrackInfo {
-  return TRACKS.find((t) => t.id === id) || TRACKS[0];
+  return TRACKS.find((t) => t.id === id) || TRACKS.find((t) => t.id === 'coder')!;
 }
 
 export function trackLabel(id: string | undefined | null, lang: string): string {

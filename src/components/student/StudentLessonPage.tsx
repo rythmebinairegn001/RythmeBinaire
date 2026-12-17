@@ -30,6 +30,7 @@ interface Props {
 }
 
 import { parseQuiz, DEFAULT_PASS_PERCENT } from '../../data/quiz';
+import { parsePromptTask } from '../../data/promptTask';
 const quizPass = (raw: string) => parseQuiz(raw)?.pass_percent ?? DEFAULT_PASS_PERCENT;
 
 export const StudentLessonPage: React.FC<Props> = ({
@@ -165,6 +166,8 @@ export const StudentLessonPage: React.FC<Props> = ({
                   <span>
                     {lesson.exercise.type === 'quiz'
                       ? lang === 'en' ? 'Lesson quiz' : 'Quiz de la leçon'
+                      : lesson.exercise.type === 'prompt'
+                      ? lang === 'en' ? 'AI workshop — checked by Mansara' : 'Atelier IA — corrigé par Mansara'
                       : <>{t.student.exerciseNoticeTitle} ({lesson.exercise.language.toUpperCase()})</>}
                   </span>
                 </div>
@@ -178,6 +181,9 @@ export const StudentLessonPage: React.FC<Props> = ({
                   ? lang === 'en'
                     ? `Test what you learned with a few questions. You need ${quizPass(lesson.exercise.instructions.fr)}% correct answers to complete the lesson.`
                     : `Teste ce que tu as appris avec quelques questions. Il faut ${quizPass(lesson.exercise.instructions.fr)} % de bonnes réponses pour valider la leçon.`
+                  : lesson.exercise.type === 'prompt'
+                  ? (parsePromptTask(lesson.exercise.instructions[lang]) ?? parsePromptTask(lesson.exercise.instructions.fr))?.task ||
+                    (lang === 'en' ? 'Write a real request for an AI; Mansara checks it point by point.' : 'Écris une vraie demande pour une IA ; Mansara la corrige point par point.')
                   : lesson.exercise.instructions[lang] || lesson.exercise.instructions.fr}
               </p>
 

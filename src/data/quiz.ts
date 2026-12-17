@@ -15,6 +15,8 @@ export interface QuizQuestion {
   answer: number | number[];
   /** Courte explication affichée après la correction */
   explain?: string;
+  /** Document à examiner avant de répondre (réponse d'IA, message reçu…), affiché dans un encadré */
+  context?: string;
 }
 
 export interface QuizDefinition {
@@ -39,6 +41,7 @@ export function parseQuiz(raw: string | undefined | null): QuizDefinition | null
   if (!d || !Array.isArray(d.questions) || d.questions.length === 0) return null;
   for (const q of d.questions) {
     if (!q || typeof q.q !== 'string' || !q.q.trim()) return null;
+    if (q.context !== undefined && typeof q.context !== 'string') return null;
     if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6) return null;
     if (q.options.some((o) => typeof o !== 'string' || !o.trim())) return null;
     const answers = Array.isArray(q.answer) ? q.answer : [q.answer];
@@ -88,15 +91,16 @@ export interface QuizDraftQuestion {
   options: string[];
   answer: number[];
   explain: string;
+  context: string;
 }
 
 export function emptyDraftQuestion(): QuizDraftQuestion {
-  return { q: '', options: ['', '', ''], answer: [0], explain: '' };
+  return { q: '', options: ['', '', ''], answer: [0], explain: '', context: '' };
 }
 
 export function quizToDraft(def: QuizDefinition | null): QuizDraftQuestion[] {
   if (!def) return [];
-  return def.questions.map((q) => ({ q: q.q, options: [...q.options], answer: correctSet(q), explain: q.explain || '' }));
+  return def.questions.map((q) => ({ q: q.q, options: [...q.options], answer: correctSet(q), explain: q.explain || '', context: q.context || '' }));
 }
 
 /** Problème bloquant d'un brouillon (message lisible), ou null s'il est publiable. */
@@ -126,6 +130,7 @@ export function draftToQuiz(draft: QuizDraftQuestion[], passPercent?: number): Q
       answer: answer.length === 1 ? answer[0] : answer,
     };
     if (d.explain.trim()) out.explain = d.explain.trim();
+    if ((d.context || '').trim()) out.context = d.context.trim();
     return out;
   });
   const def: QuizDefinition = { questions };

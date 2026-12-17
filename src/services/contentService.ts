@@ -20,6 +20,7 @@ import {
 } from '../data/lessonsData';
 import { ExerciseTest } from '../types/database';
 import { quizProblem } from '../data/quiz';
+import { promptTaskProblem } from '../data/promptTask';
 import { EXERCISE_TESTS } from '../data/exerciseTestsData';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -456,7 +457,7 @@ export interface CourseContentFile {
   courseId: string;
   /** Si le cours n'existe pas encore, il est créé (en brouillon par défaut) avec ces informations. */
   course?: {
-    track: 'coder' | 'programmation' | 'bureautique' | 'culture_numerique';
+    track: 'ia' | 'coder' | 'programmation' | 'bureautique' | 'culture_numerique';
     level: string;
     status?: 'draft' | 'published';
     estimated_hours?: number;
@@ -535,6 +536,10 @@ export function validateCourseFile(raw: any): CourseContentFile {
         throw new Error(`Leçon invalide : ${l.id || '(sans id)'}`);
       if (l.exercise?.type === 'quiz') {
         const bad = quizProblem(l.exercise.instructions?.fr) || (l.exercise.instructions?.en ? quizProblem(l.exercise.instructions.en) : null);
+        if (bad) throw new Error(`Leçon ${l.id} : ${bad}`);
+      }
+      if (l.exercise?.type === 'prompt') {
+        const bad = promptTaskProblem(l.exercise.instructions?.fr) || (l.exercise.instructions?.en ? promptTaskProblem(l.exercise.instructions.en) : null);
         if (bad) throw new Error(`Leçon ${l.id} : ${bad}`);
       }
     }

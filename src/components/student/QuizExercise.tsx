@@ -22,8 +22,8 @@ const L = {
     back: 'Revenir à la leçon',
     one: 'Une seule bonne réponse',
     many: 'Plusieurs bonnes réponses possibles',
-    check: 'Corriger mes réponses',
-    left: (n: number) => `Il reste ${n} question${n > 1 ? 's' : ''} sans réponse`,
+    validate: 'Valider cette réponse',
+    progress: (d: number, t: number) => `${d} question${d > 1 ? 's' : ''} sur ${t} répondue${d > 1 ? 's' : ''} — la correction s’affiche après chaque réponse`,
     score: (c: number, t: number) => `${c} bonne${c > 1 ? 's' : ''} réponse${c > 1 ? 's' : ''} sur ${t}`,
     passed: 'Bravo, leçon validée ! 🎉',
     failed: (p: number) => `Il faut au moins ${p} % pour valider. Relis la leçon puis réessaie.`,
@@ -39,8 +39,8 @@ const L = {
     back: 'Back to the lesson',
     one: 'Only one correct answer',
     many: 'Several correct answers possible',
-    check: 'Check my answers',
-    left: (n: number) => `${n} question${n > 1 ? 's' : ''} left unanswered`,
+    validate: 'Check this answer',
+    progress: (d: number, t: number) => `${d} of ${t} questions answered — each answer is corrected right away`,
     score: (c: number, t: number) => `${c} correct answer${c > 1 ? 's' : ''} out of ${t}`,
     passed: 'Well done, lesson completed! 🎉',
     failed: (p: number) => `You need at least ${p}% to pass. Re-read the lesson and try again.`,
@@ -60,6 +60,8 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
   // Si la version anglaise n'existe pas ou est illisible, on retombe sur le français
   const quiz = useMemo(() => parseQuiz(raw) ?? parseQuiz(exercise?.instructions?.fr), [raw, exercise]);
   const [picks, setPicks] = useState<number[][]>([]);
+  /** Questions déjà corrigées : la correction et l'explication s'affichent tout de suite après chaque réponse. */
+  const [locked, setLocked] = useState<boolean[]>([]);
   const [checked, setChecked] = useState(false);
 
   const lessonTitle = (lesson.translations[lang] || lesson.translations.fr).title;
@@ -77,24 +79,11 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
   }
 
   const passPercent = quiz.pass_percent ?? DEFAULT_PASS_PERCENT;
-  const answered = quiz.questions.filter((_, i) => (picks[i] || []).length > 0).length;
-  const missing = quiz.questions.length - answered;
+  const done = quiz.questions.filter((_, i) => locked[i]).length;
   const score = checked ? scoreQuiz(quiz, picks) : null;
 
-  const toggle = (qi: number, oi: number, multi: boolean) => {
-    if (checked) return;
-    setPicks((prev) => {
-      const next = prev.map((p) => [...p]);
-      while (next.length < quiz.questions.length) next.push([]);
-      const cur = next[qi] || [];
-      next[qi] = multi ? (cur.includes(oi) ? cur.filter((x) => x !== oi) : [...cur, oi]) : [oi];
-      return next;
-    });
-  };
-
-  const handleCheck = () => {
-    if (missing > 0) return;
-    const s = scoreQuiz(quiz, picks);
+  const finish = (finalPicks: number[][]) => {
+    const s = scoreQuiz(quiz, finalPicks);
     setChecked(true);
     // Historique pour l'élève, le professeur et le parent (silencieux en cas de souci)
     void recordQuizAttempt({
@@ -105,13 +94,35 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
       score: s.correct,
       total: s.total,
       passed: s.passed,
-      wrong: quiz.questions.flatMap((q, i) => (isQuestionCorrect(q, picks[i] || []) ? [] : [{ i, q: q.q }])),
+      wrong: quiz.questions.flatMap((q, i) => (isQuestionCorrect(q, finalPicks[i] || []) ? [] : [{ i, q: q.q }])),
     });
     if (s.passed && onLessonCompleted) onLessonCompleted(course.id, lesson.id);
   };
 
+  /** Corrige une question ; quand toutes le sont, le score final est calculé et enregistré. */
+  const lockQuestion = (qi: number, nextPicks: number[][]) => {
+    if (locked[qi] || (nextPicks[qi] || []).length === 0) return;
+    const nextLocked = [...locked];
+    while (nextLocked.length < quiz.questions.length) nextLocked.push(false);
+    nextLocked[qi] = true;
+    setLocked(nextLocked);
+    if (nextLocked.every(Boolean)) finish(nextPicks);
+  };
+
+  const toggle = (qi: number, oi: number, multi: boolean) => {
+    if (checked || locked[qi]) return;
+    const next = picks.map((p) => [...p]);
+    while (next.length < quiz.questions.length) next.push([]);
+    const cur = next[qi] || [];
+    next[qi] = multi ? (cur.includes(oi) ? cur.filter((x) => x !== oi) : [...cur, oi]) : [oi];
+    setPicks(next);
+    // Une seule bonne réponse : la correction tombe dès le clic
+    if (!multi) lockQuestion(qi, next);
+  };
+
   const handleRetry = () => {
     setPicks([]);
+    setLocked([]);
     setChecked(false);
   };
 
@@ -134,14 +145,15 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
       {quiz.questions.map((q, qi) => {
         const multi = correctSet(q).length > 1;
         const mine = picks[qi] || [];
-        const ok = checked && isQuestionCorrect(q, mine);
+        const isLocked = !!locked[qi];
+        const ok = isLocked && isQuestionCorrect(q, mine);
         const want = correctSet(q);
         const tilt = tilt3DHandlers(5);
         return (
           <section
             key={qi}
             className={`rb-tilt rounded-2xl border p-4 space-y-3 bg-[var(--color-card-bg)] transition-shadow ${
-              checked ? (ok ? 'border-emerald-400/60 shadow-[0_0_0_1px_rgba(52,211,153,0.15)]' : 'border-rose-400/60 shadow-[0_0_0_1px_rgba(251,113,133,0.15)]') : 'border-[var(--color-card-border)] hover:shadow-md'
+              isLocked ? (ok ? 'border-emerald-400/60 shadow-[0_0_0_1px_rgba(52,211,153,0.15)]' : 'border-rose-400/60 shadow-[0_0_0_1px_rgba(251,113,133,0.15)]') : 'border-[var(--color-card-border)] hover:shadow-md'
             }`}
             onMouseMove={tilt.onMouseMove}
             onMouseLeave={tilt.onMouseLeave}
@@ -152,6 +164,11 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
               </p>
               <p className="text-[11px] text-[var(--color-text-subtle)]">{multi ? t.many : t.one}</p>
             </div>
+            {q.context && (
+              <blockquote className="rounded-xl border-l-4 border-fuchsia-400/70 bg-[var(--color-bg-app)] px-3 py-2.5 text-[13px] leading-relaxed text-[var(--color-text-main)] whitespace-pre-line">
+                {q.context}
+              </blockquote>
+            )}
             <div className="space-y-2" role={multi ? 'group' : 'radiogroup'} aria-label={q.q}>
               {q.options.map((opt, oi) => {
                 const selected = mine.includes(oi);
@@ -159,7 +176,7 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
                 let tone = selected
                   ? 'border-[var(--color-accent-blue)] bg-[var(--color-accent-blue)]/10'
                   : 'border-[var(--color-card-border)] hover:bg-[var(--color-bg-app)]';
-                if (checked) {
+                if (isLocked) {
                   tone = isRight
                     ? 'border-emerald-400 bg-emerald-500/10'
                     : selected
@@ -172,7 +189,7 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
                       type={multi ? 'checkbox' : 'radio'}
                       name={`q-${qi}`}
                       checked={selected}
-                      disabled={checked}
+                      disabled={isLocked}
                       onChange={() => toggle(qi, oi, multi)}
                       className="mt-1"
                     />
@@ -181,9 +198,19 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
                 );
               })}
             </div>
-            {checked && (
+            {multi && !isLocked && mine.length > 0 && (
+              <button
+                type="button"
+                onClick={() => lockQuestion(qi, picks)}
+                className="px-4 py-2 rounded-xl bg-[var(--color-accent-blue)] text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition"
+              >
+                {t.validate}
+              </button>
+            )}
+            {isLocked && (
               <div
                 key={ok ? 'ok' : 'ko'}
+                role="status"
                 className={`rb-flip text-xs rounded-xl px-3 py-2 ${
                   ok ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
                 }`}
@@ -205,17 +232,7 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
       })}
 
       {!checked ? (
-        <div className="space-y-2">
-          <button
-            type="button"
-            onClick={handleCheck}
-            disabled={missing > 0}
-            className="px-5 py-2.5 rounded-xl bg-[var(--color-accent-blue)] text-white text-sm font-semibold disabled:opacity-40 hover:opacity-90 active:scale-95 transition"
-          >
-            {t.check}
-          </button>
-          {missing > 0 && <p className="text-xs text-[var(--color-text-muted)]">{t.left(missing)}</p>}
-        </div>
+        <p className="text-xs text-[var(--color-text-muted)]">{t.progress(done, quiz.questions.length)}</p>
       ) : (
         score && (
           <div
