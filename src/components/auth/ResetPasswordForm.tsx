@@ -23,7 +23,7 @@ export const ResetPasswordForm: React.FC<Props> = ({ lang, onSuccess }) => {
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    if (password.length < 6) {
+    if (password.length < 8) {
       setErrorMsg(t.auth.passwordLength);
       return;
     }

@@ -166,3 +166,19 @@ revoke all on function public.trg_certificate_requires_quizzes() from public, an
 create or replace trigger certificate_requires_quizzes
   before insert on public.certificates
   for each row execute function public.trg_certificate_requires_quizzes();
+
+-- 4) Un profil créé par l'utilisateur lui-même est forcément un élève actif.
+alter policy "Users can insert own record or via trigger" on public.users
+  with check ((auth.uid() = id and role = 'eleve'::user_role and status = 'active') or is_admin());
+
+-- 5) Les tests visibles d'un exercice ne se lisent que si le cours est publié.
+alter policy "Read non-hidden tests or admin" on public.exercise_tests using (
+  is_admin() or (
+    is_hidden = false and exists (
+      select 1 from exercises e
+        join lessons l on l.id = e.lesson_id
+        join modules m on m.id = l.module_id
+        join courses c on c.id = m.course_id
+       where e.id = exercise_tests.exercise_id and c.status = 'published'::course_status)
+  )
+);

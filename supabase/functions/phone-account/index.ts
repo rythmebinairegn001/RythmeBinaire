@@ -9,7 +9,9 @@
  *
  * Sécurité : le numéro n'est pas vérifié par SMS. Anti-abus : 10 inscriptions par heure et par adresse réseau
  * (adresse lue dans l'en-tête posé par l'infrastructure, pas dans celui que le navigateur peut inventer),
- * 60 inscriptions par heure au total, 5 codes faux par heure et par numéro. À la récupération, les messages d'erreur ne révèlent pas si un numéro
+ * 60 inscriptions par heure au total ; codes faux : 5 par heure pour un même numéro depuis une même adresse, 30 par heure
+ * et par adresse. Un inconnu ne peut donc pas bloquer la récupération du vrai propriétaire (le code a 60 bits de hasard :
+ * impossible à deviner). À la récupération, les messages d'erreur ne révèlent pas si un numéro
  * existe. Les moins de 12 ans n'utilisent JAMAIS cette fonction : leur adulte crée leur compte (manage-child).
  */
 
@@ -38,6 +40,9 @@ export function clientIp(headers: Headers): string {
   return parts.length ? parts[parts.length - 1] : 'unknown';
 }
 export const RECOVER_FAILS_PER_HOUR = 5;
+export const RECOVER_FAILS_PER_HOUR_IP = 30;
+/** Préfixe des codes enregistrés au nouveau format (indépendant des clés du serveur). */
+export const CODE_V2 = 'v2$';
 // 32 caractères sans 0/O/1/I : un octet aléatoire modulo 32 ne crée aucun biais.
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -46,6 +51,8 @@ export interface Deps {
   now(): number;
   randomByte(): number;
   hash(value: string): Promise<string>;
+  /** Empreinte lente (PBKDF2) du code de récupération, propre à chaque compte ; ne dépend d'aucune clé du serveur. */
+  codeHash(userId: string, code: string): Promise<string>;
   /** Nombre d'essais de ce type pour cette clé (hachée) depuis `sinceIso`. */
   countAttempts(kind: 'signup' | 'recover_fail', keyHash: string, sinceIso: string): Promise<number>;
   addAttempt(kind: 'signup' | 'recover_fail', keyHash: string): Promise<void>;
@@ -170,7 +177,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       }
       const code = generateCode(deps.randomByte);
       try {
-        await deps.saveCodeHash(created.id, await deps.hash(cleanCode(code)));
+        await deps.saveCodeHash(created.id, await deps.codeHash(created.id, cleanCode(code)));
       } catch (e) {
         // Pas de compte sans code de récupération : on annule la création.
         await deps.deleteAuthUser(created.id).catch(() => undefined);
@@ -181,20 +188,30 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 
     if (action === 'recover') {
       const code = typeof body.code === 'string' ? cleanCode(body.code) : '';
-      const phoneKey = await deps.hash(`tel:${phone}`);
-      if ((await deps.countAttempts('recover_fail', phoneKey, hourAgo)) >= RECOVER_FAILS_PER_HOUR) return json(429, { error: m.tooMany, code: 'too_many' }, origin);
+      const ip = clientIp(req.headers);
+      const pairKey = await deps.hash(`tel:${phone}|ip:${ip}`);
+      const ipKey = await deps.hash(`recover-ip:${ip}`);
+      if (
+        (await deps.countAttempts('recover_fail', pairKey, hourAgo)) >= RECOVER_FAILS_PER_HOUR ||
+        (await deps.countAttempts('recover_fail', ipKey, hourAgo)) >= RECOVER_FAILS_PER_HOUR_IP
+      )
+        return json(429, { error: m.tooMany, code: 'too_many' }, origin);
 
       const userId = await deps.findUserIdByEmail(email);
       const stored = userId ? await deps.getCodeHash(userId) : null;
-      const given = await deps.hash(code);
+      // Calcul fait même si le compte n'existe pas : le temps de réponse ne révèle rien.
+      const v2 = await deps.codeHash(userId || '00000000-0000-0000-0000-000000000000', code);
+      // Anciens codes (avant le format v2) : toujours acceptés, puis remplacés à la première utilisation.
+      const given = stored && !stored.startsWith(CODE_V2) ? await deps.hash(code) : v2;
       const ok = !!userId && !!stored && code.length === 12 && timingSafeEqual(stored, given) && !(await deps.isChildAccount(userId));
       if (!ok) {
-        await deps.addAttempt('recover_fail', phoneKey);
+        await deps.addAttempt('recover_fail', pairKey);
+        await deps.addAttempt('recover_fail', ipKey);
         return json(400, { error: m.badCode, code: 'bad_code' }, origin);
       }
       await deps.setPassword(userId as string, password);
       const fresh = generateCode(deps.randomByte);
-      await deps.saveCodeHash(userId as string, await deps.hash(cleanCode(fresh)));
+      await deps.saveCodeHash(userId as string, await deps.codeHash(userId as string, cleanCode(fresh)));
       return json(200, { ok: true, recovery_code: fresh }, origin);
     }
 
@@ -212,6 +229,8 @@ export function makeDeps(): Deps {
   const rest = (path: string, init: RequestInit = {}) => fetch(`${url}/rest/v1/${path}`, { ...init, headers: { ...h, ...(init.headers || {}) } });
   const authAdmin = (path: string, init: RequestInit = {}) =>
     fetch(`${url}/auth/v1/admin/${path}`, { ...init, headers: { ...h, 'Content-Type': 'application/json', ...(init.headers || {}) } });
+  // Sert aux limites d'essais et aux ANCIENS codes seulement : ne pas ajouter/retirer PHONE_HASH_SALT tant qu'il en reste
+  // (codes sans préfixe v2$ dans phone_recovery).
   const salt = env('PHONE_HASH_SALT') || serviceKey.slice(0, 16);
 
   return {
@@ -225,6 +244,12 @@ export function makeDeps(): Deps {
     async hash(value) {
       const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}:${value}`));
       return Array.from(new Uint8Array(d)).map((x) => x.toString(16).padStart(2, '0')).join('');
+    },
+    async codeHash(userId, code) {
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(`rb-recovery:${userId}`), iterations: 100_000 }, key, 256);
+      return CODE_V2 + Array.from(new Uint8Array(bits)).map((x) => x.toString(16).padStart(2, '0')).join('');
     },
     async countAttempts(kind, keyHash, sinceIso) {
       const r = await rest(`phone_attempts?kind=eq.${kind}&key_hash=eq.${keyHash}&created_at=gt.${encodeURIComponent(sinceIso)}&select=id`, {

@@ -160,7 +160,7 @@ export const RegisterForm: React.FC<Props> = ({ lang, onNavigate, onRegisterSucc
       return;
     }
 
-    if (password.length < 6) {
+    if (password.length < 8) {
       setErrorMsg(t.auth.passwordLength);
       return;
     }
