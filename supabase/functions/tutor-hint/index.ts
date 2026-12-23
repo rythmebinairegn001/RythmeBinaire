@@ -3,7 +3,8 @@
  *
  * Rôle : l'élève clique sur « Demander un indice » → cette fonction
  *   1. vérifie qui il est (jeton de connexion),
- *   2. applique les limites (indices/jour, plafond mensuel global = plafond de dépense),
+ *   2. RÉSERVE une place dans les limites AVANT d'appeler l'IA (indices/jour et /mois par élève, plafond mensuel
+ *      global = plafond de dépense), de façon atomique en base (ai_reserve) ; rendue si l'IA échoue (ai_release),
  *   3. décide du niveau d'indice côté serveur (1 → 4), l'élève ne peut pas « sauter » de niveau,
  *   4. appelle l'API Claude avec la clé secrète (jamais visible dans le navigateur),
  *   5. enregistre l'indice dans `ai_hint_requests` (c'est ce qui compte le quota).
@@ -33,8 +34,10 @@ export interface ExerciseData {
   visibleTests: { input: string | null; expected_output: string }[];
 }
 
+export type Reservation = { ok: true; id: string; remaining_today: number } | { ok: false; code: 'daily_quota' | 'user_monthly' | 'monthly_cap' | 'bad_request' };
+
 export interface Deps {
-  config: { dailyQuota: number; monthlyCap: number; model: string; hasKey: boolean; allowedOrigin: string };
+  config: { dailyQuota: number; monthlyCap: number; userMonthlyCap: number; model: string; hasKey: boolean; allowedOrigin: string };
   getUser(token: string): Promise<{ id: string } | null>;
   getUserLang(userId: string): Promise<Lang>;
   /** Compte enfant supervisé ? (null = adulte ou élève ordinaire). L'IA n'est pour lui qu'avec l'accord de l'adulte. */
@@ -42,7 +45,11 @@ export interface Deps {
   /** Lu avec les droits de l'ÉLÈVE (son jeton) : un exercice verrouillé ou non publié est alors introuvable (404). */
   getExercise(exerciseId: string, userToken: string): Promise<ExerciseData | null>;
   /** Nombre d'indices : aujourd'hui (cet élève), ce mois-ci (tous les élèves), cet exercice (cet élève). */
-  counts(userId: string, exerciseId: string): Promise<{ today: number; month: number; exercise: number }>;
+  exerciseCount(userId: string, exerciseId: string): Promise<number>;
+  /** Réserve atomiquement une place dans les limites (aujourd'hui, ce mois pour l'élève, ce mois pour tous). */
+  reserve(userId: string): Promise<Reservation>;
+  /** Rend une réservation quand aucun indice n'a pu être donné. */
+  release(reservationId: string): Promise<void>;
   callModel(system: string, user: string): Promise<string>;
   record(row: { user_id: string; exercise_id: string; hint_level: number; request_context: string; response_text: string }): Promise<void>;
 }
@@ -58,6 +65,7 @@ const MSG = {
     notFound: 'Exercice introuvable.',
     daily: "Tu as utilisé tous tes indices pour aujourd'hui. Reviens demain, et réessaie de ton côté d'abord !",
     monthly: "Le tuteur IA est en pause jusqu'au mois prochain. Les indices de l'enseignant restent disponibles dans l'exercice.",
+    userMonthly: "Tu as utilisé tous tes indices du mois. Les indices de l'enseignant restent disponibles dans l'exercice.",
     noMore: 'Tu as déjà reçu tous les indices de cet exercice. Relis-les et essaie encore, tu y es presque !',
     disabled: "Le tuteur IA n'est pas encore activé sur la plateforme. Relis les indices précédents et la consigne.",
     ai: 'Le tuteur est momentanément indisponible. Réessaie dans une minute — ton indice ne compte pas dans ta limite.',
@@ -72,6 +80,7 @@ const MSG = {
     notFound: 'Exercise not found.',
     daily: "You've used all your hints for today. Come back tomorrow, and try on your own first!",
     monthly: "The AI tutor is paused until next month. The teacher's hints are still available in the exercise.",
+    userMonthly: "You've used all your hints for this month. The teacher's hints are still available in the exercise.",
     noMore: "You've already received every hint for this exercise. Re-read them and try again, you're close!",
     disabled: 'The AI tutor is not enabled on the platform yet. Re-read the previous hints and the instructions.',
     ai: "The tutor is temporarily unavailable. Try again in a minute — this hint doesn't count against your limit.",
@@ -195,13 +204,19 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     if (!exercise) return json(404, { error: m.notFound, code: 'not_found' }, origin);
 
     // 3. Limites (le serveur est la seule source de vérité : le navigateur peut mentir)
-    const counts = await deps.counts(user.id, exerciseId);
-    if (counts.today >= deps.config.dailyQuota) return json(429, { error: m.daily, code: 'daily_quota' }, origin);
-    if (counts.month >= deps.config.monthlyCap) return json(503, { error: m.monthly, code: 'monthly_cap' }, origin);
-    if (counts.exercise >= MAX_LEVEL) return json(409, { error: m.noMore, code: 'no_more_hints' }, origin);
+    const done = await deps.exerciseCount(user.id, exerciseId);
+    if (done >= MAX_LEVEL) return json(409, { error: m.noMore, code: 'no_more_hints' }, origin);
+    // Réservation atomique AVANT l'appel à l'IA : des demandes simultanées ne dépassent pas la limite.
+    const res = await deps.reserve(user.id);
+    if (!res.ok) {
+      if (res.code === 'daily_quota') return json(429, { error: m.daily, code: 'daily_quota' }, origin);
+      if (res.code === 'user_monthly') return json(429, { error: m.userMonthly, code: 'user_monthly' }, origin);
+      return json(503, { error: m.monthly, code: 'monthly_cap' }, origin);
+    }
+    const giveBack = () => deps.release(res.id).catch(() => undefined);
 
     // 4. Niveau décidé par le serveur
-    const level = counts.exercise + 1;
+    const level = done + 1;
     const tr = exercise.translations[lang] || exercise.translations.fr || exercise.translations.en || {};
 
     let text: string;
@@ -209,6 +224,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       // Mode gratuit sans IA : indices écrits par l'enseignant, niveaux 1 et 2 seulement.
       const authored = level === 1 ? tr.hint_level_1 : level === 2 ? tr.hint_level_2 : null;
       if (!authored) {
+        await giveBack();
         return json(503, { error: level <= 2 ? m.noHintAuthored : m.disabled, code: 'tutor_disabled' }, origin);
       }
       text = authored;
@@ -217,10 +233,14 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       try {
         text = sanitizeHint(await deps.callModel(system, userPrompt), level);
       } catch {
-        // L'IA a échoué : on n'enregistre rien, l'indice ne compte pas.
+        // L'IA a échoué : on rend la réservation, l'indice ne compte pas.
+        await giveBack();
         return json(502, { error: m.ai, code: 'ai_unavailable' }, origin);
       }
-      if (!text) return json(502, { error: m.ai, code: 'ai_unavailable' }, origin);
+      if (!text) {
+        await giveBack();
+        return json(502, { error: m.ai, code: 'ai_unavailable' }, origin);
+      }
     }
 
     // 5. On enregistre AVANT de répondre : pas d'enregistrement = pas d'indice.
@@ -238,7 +258,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
         hint_level: level,
         hint_text: text,
         is_final_solution: level === MAX_LEVEL,
-        remaining_today: Math.max(0, deps.config.dailyQuota - counts.today - 1),
+        remaining_today: res.remaining_today,
       },
       origin
     );
@@ -269,6 +289,7 @@ export function makeDeps(): Deps {
     .split(',').map((x) => x.trim()).filter((x) => keys[x]);
   const dailyQuota = Number(env('TUTOR_DAILY_QUOTA') || 20);
   const monthlyCap = Number(env('TUTOR_MONTHLY_CAP') || 3000);
+  const userMonthlyCap = Number(env('TUTOR_USER_MONTHLY_CAP') || 200);
   const dbHeaders = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
 
   async function rest(path: string, init: RequestInit = {}): Promise<Response> {
@@ -287,6 +308,7 @@ export function makeDeps(): Deps {
     config: {
       dailyQuota,
       monthlyCap,
+      userMonthlyCap,
       model,
       hasKey: order.length > 0,
       allowedOrigin: env('ALLOWED_ORIGIN') || '*',
@@ -331,16 +353,24 @@ export function makeDeps(): Deps {
         .map((t: any) => ({ input: t.input, expected_output: t.expected_output }));
       return { id: row.id, language: row.language, translations, visibleTests };
     },
-    async counts(userId, exerciseId) {
-      const now = new Date();
-      const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
-      const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
-      const [today, month, exercise] = await Promise.all([
-        count(`user_id=eq.${userId}&created_at=gte.${encodeURIComponent(dayStart)}`),
-        count(`created_at=gte.${encodeURIComponent(monthStart)}`),
-        count(`user_id=eq.${userId}&exercise_id=eq.${exerciseId}`),
-      ]);
-      return { today, month, exercise };
+    async exerciseCount(userId, exerciseId) {
+      return count(`user_id=eq.${userId}&exercise_id=eq.${exerciseId}`);
+    },
+    async reserve(userId) {
+      const r = await rest('rpc/ai_reserve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_user: userId, p_kind: 'tutor', p_daily: dailyQuota, p_monthly_user: userMonthlyCap, p_monthly_global: monthlyCap }),
+      });
+      if (!r.ok) throw new Error('reserve failed');
+      return (await r.json()) as Reservation;
+    },
+    async release(reservationId) {
+      await rest('rpc/ai_release', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_id: reservationId }),
+      });
     },
     async callModel(system, userPrompt) {
       async function viaAnthropic(): Promise<string> {

@@ -3,7 +3,7 @@
  * La logique (vérifications, limites, notation, niveaux d'indice) est dans logic.ts ;
  * ici, on la branche sur la base Supabase (REST) et sur les « cerveaux » IA (Gemini, Groq, Claude).
  */
-import { handle, parseTask, type Deps } from './logic.ts';
+import { handle, parseTask, type Deps, type Reservation } from './logic.ts';
 
 // deno-lint-ignore no-explicit-any
 declare const Deno: any;
@@ -29,6 +29,7 @@ export function makeDeps(): Deps {
     .filter((x) => keys[x]);
   const dailyQuota = Number(env('PROMPT_COACH_DAILY_QUOTA') || 30);
   const monthlyCap = Number(env('PROMPT_COACH_MONTHLY_CAP') || 6000);
+  const userMonthlyCap = Number(env('PROMPT_COACH_USER_MONTHLY_CAP') || 300);
   const dbHeaders = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
 
   async function rest(path: string, init: RequestInit = {}): Promise<Response> {
@@ -44,7 +45,7 @@ export function makeDeps(): Deps {
   }
 
   return {
-    config: { dailyQuota, monthlyCap, hasKey: order.length > 0, allowedOrigin: env('ALLOWED_ORIGIN') || '*' },
+    config: { dailyQuota, monthlyCap, userMonthlyCap, hasKey: order.length > 0, allowedOrigin: env('ALLOWED_ORIGIN') || '*' },
     async getUser(token) {
       const r = await fetch(`${url}/auth/v1/user`, { headers: { apikey: serviceKey, Authorization: `Bearer ${token}` } });
       if (!r.ok) return null;
@@ -78,16 +79,24 @@ export function makeDeps(): Deps {
       const pick = (l: string) => tr.find((t) => t.lang === l)?.instructions;
       return parseTask(pick(lang)) ?? parseTask(pick('fr')) ?? parseTask(pick('en'));
     },
-    async counts(userId, exerciseId) {
-      const now = new Date();
-      const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
-      const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
-      const [today, month, exercise] = await Promise.all([
-        count(`user_id=eq.${userId}&created_at=gte.${encodeURIComponent(dayStart)}`),
-        count(`created_at=gte.${encodeURIComponent(monthStart)}`),
-        count(`user_id=eq.${userId}&exercise_id=eq.${exerciseId}`),
-      ]);
-      return { today, month, exercise };
+    async exerciseCount(userId, exerciseId) {
+      return count(`user_id=eq.${userId}&exercise_id=eq.${exerciseId}`);
+    },
+    async reserve(userId) {
+      const r = await rest('rpc/ai_reserve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_user: userId, p_kind: 'prompt', p_daily: dailyQuota, p_monthly_user: userMonthlyCap, p_monthly_global: monthlyCap }),
+      });
+      if (!r.ok) throw new Error('reserve failed');
+      return (await r.json()) as Reservation;
+    },
+    async release(reservationId) {
+      await rest('rpc/ai_release', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_id: reservationId }),
+      });
     },
     async callModel(system, userPrompt) {
       async function viaGemini(): Promise<string> {

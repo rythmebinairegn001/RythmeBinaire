@@ -7,8 +7,9 @@
  * Pourquoi une fonction serveur : créer un compte sans e-mail réel demande la clé de service de Supabase,
  * qui ne doit JAMAIS être dans le navigateur.
  *
- * Sécurité : le numéro n'est pas vérifié par SMS. Anti-abus : 10 inscriptions par heure et par adresse réseau,
- * 5 codes faux par heure et par numéro. À la récupération, les messages d'erreur ne révèlent pas si un numéro
+ * Sécurité : le numéro n'est pas vérifié par SMS. Anti-abus : 10 inscriptions par heure et par adresse réseau
+ * (adresse lue dans l'en-tête posé par l'infrastructure, pas dans celui que le navigateur peut inventer),
+ * 60 inscriptions par heure au total, 5 codes faux par heure et par numéro. À la récupération, les messages d'erreur ne révèlent pas si un numéro
  * existe. Les moins de 12 ans n'utilisent JAMAIS cette fonction : leur adulte crée leur compte (manage-child).
  */
 
@@ -22,6 +23,20 @@ export const MIN_PASSWORD = 8;
 export const MAX_PASSWORD = 72;
 export const MAX_NAME = 60;
 export const SIGNUPS_PER_HOUR = 10;
+/** Plafond global : même avec beaucoup d'adresses réseau différentes, pas plus de comptes créés par heure. */
+export const SIGNUPS_PER_HOUR_TOTAL = 60;
+
+/**
+ * Adresse réseau de l'appelant. `cf-connecting-ip` est posé par l'infrastructure (Cloudflare) et écrase toute
+ * valeur envoyée par le navigateur. À défaut, on prend la DERNIÈRE valeur de `x-forwarded-for` : c'est celle
+ * ajoutée par notre infrastructure ; les premières peuvent être inventées par le client.
+ */
+export function clientIp(headers: Headers): string {
+  const cf = (headers.get('cf-connecting-ip') || '').trim();
+  if (cf) return cf;
+  const parts = (headers.get('x-forwarded-for') || '').split(',').map((x) => x.trim()).filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : 'unknown';
+}
 export const RECOVER_FAILS_PER_HOUR = 5;
 // 32 caractères sans 0/O/1/I : un octet aléatoire modulo 32 ne crée aucun biais.
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -141,10 +156,12 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       if (!fullName) return json(400, { error: m.name, code: 'bad_name' }, origin);
       if (body.age_confirmed !== true) return json(400, { error: m.age, code: 'age_required' }, origin);
 
-      const ip = (req.headers.get('x-forwarded-for') || req.headers.get('cf-connecting-ip') || 'unknown').split(',')[0].trim();
-      const ipKey = await deps.hash(`ip:${ip}`);
+      const ipKey = await deps.hash(`ip:${clientIp(req.headers)}`);
+      const allKey = await deps.hash('signup:all');
       if ((await deps.countAttempts('signup', ipKey, hourAgo)) >= SIGNUPS_PER_HOUR) return json(429, { error: m.tooMany, code: 'too_many' }, origin);
+      if ((await deps.countAttempts('signup', allKey, hourAgo)) >= SIGNUPS_PER_HOUR_TOTAL) return json(429, { error: m.tooMany, code: 'too_many' }, origin);
       await deps.addAttempt('signup', ipKey);
+      await deps.addAttempt('signup', allKey);
 
       const created = await deps.createAuthUser({ email, password, fullName, lang });
       if ('error' in created) {

@@ -32,6 +32,7 @@ const L = {
     good: 'Bonne réponse',
     bad: 'Pas tout à fait',
     answerWas: 'Bonne réponse :',
+    notSaved: 'Ce résultat n’a pas été enregistré (connexion absente ou instable). Refais le quiz en ligne pour garder ta note.',
     invalid: 'Ce quiz est mal configuré. Préviens ton professeur ou l’administrateur.',
   },
   en: {
@@ -49,6 +50,7 @@ const L = {
     good: 'Correct',
     bad: 'Not quite',
     answerWas: 'Correct answer:',
+    notSaved: 'This result was not saved (no connection or unstable). Retake the quiz online to keep your score.',
     invalid: 'This quiz is not set up correctly. Tell your teacher or the administrator.',
   },
 };
@@ -63,6 +65,8 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
   /** Questions déjà corrigées : la correction et l'explication s'affichent tout de suite après chaque réponse. */
   const [locked, setLocked] = useState<boolean[]>([]);
   const [checked, setChecked] = useState(false);
+  /** Vrai si la note n'a pas pu être enregistrée (hors connexion par exemple) */
+  const [notSaved, setNotSaved] = useState(false);
 
   const lessonTitle = (lesson.translations[lang] || lesson.translations.fr).title;
   const courseTitle = (course.translations[lang] || course.translations.fr).title;
@@ -85,17 +89,10 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
   const finish = (finalPicks: number[][]) => {
     const s = scoreQuiz(quiz, finalPicks);
     setChecked(true);
-    // Historique pour l'élève, le professeur et le parent (silencieux en cas de souci)
-    void recordQuizAttempt({
-      courseId: course.id,
-      lessonId: lesson.id,
-      courseTitle,
-      lessonTitle,
-      score: s.correct,
-      total: s.total,
-      passed: s.passed,
-      wrong: quiz.questions.flatMap((q, i) => (isQuestionCorrect(q, finalPicks[i] || []) ? [] : [{ i, q: q.q }])),
-    });
+    // Historique pour l'élève, le professeur et le parent
+    // La note enregistrée est recalculée par la base, dans la langue réellement affichée
+    const shownLang = lang === 'en' && parseQuiz(exercise?.instructions?.en) ? 'en' : 'fr';
+    void recordQuizAttempt(exercise?.id, shownLang, quiz.questions.map((_, i) => finalPicks[i] || [])).then((r) => setNotSaved(r === 'failed'));
     if (s.passed && onLessonCompleted) onLessonCompleted(course.id, lesson.id);
   };
 
@@ -124,6 +121,7 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
     setPicks([]);
     setLocked([]);
     setChecked(false);
+    setNotSaved(false);
   };
 
   return (
@@ -253,6 +251,7 @@ export const QuizExercise: React.FC<Props> = ({ course, lesson, lang, onBackToLe
               {t.score(score.correct, score.total)} ({score.percent} %)
             </p>
             <p className="text-sm text-[var(--color-text-muted)]">{score.passed ? t.passed : t.failed(passPercent)}</p>
+            {notSaved && <p role="status" className="text-xs text-amber-700 dark:text-amber-300">{t.notSaved}</p>}
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"

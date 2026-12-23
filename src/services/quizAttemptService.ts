@@ -3,41 +3,25 @@ import type { QuizAttempt } from './quizAttemptStats';
 
 export type { QuizAttempt } from './quizAttemptStats';
 
-export interface NewQuizAttempt {
-  courseId: string;
-  lessonId: string;
-  courseTitle: string;
-  lessonTitle: string;
-  score: number;
-  total: number;
-  passed: boolean;
-  wrong: { i: number; q: string }[];
-}
+/** « saved » : note enregistrée ; « failed » : pas de connexion ou refus ; « skipped » : rien à enregistrer (non connecté, cours d'exemple). */
+export type QuizRecordResult = 'saved' | 'failed' | 'skipped';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Enregistre une tentative de quiz. Ne casse jamais le quiz : hors connexion, non connecté,
- * ou script quiz-tentatives.sql pas encore lancé → on ignore silencieusement.
+ * Enregistre une tentative de quiz. On envoie seulement les réponses cochées : la note est calculée
+ * par la base (fonction submit_quiz), un élève ne peut donc pas s'inventer un score.
+ * Ne casse jamais le quiz : hors connexion, il reste jouable mais n'est pas enregistré.
  */
-export async function recordQuizAttempt(a: NewQuizAttempt): Promise<void> {
+export async function recordQuizAttempt(exerciseId: string | undefined, lang: 'fr' | 'en', picks: number[][]): Promise<QuizRecordResult> {
   try {
-    if (!isSupabaseConfigured()) return;
-    const { data } = await supabase.auth.getUser();
-    const uid = data?.user?.id;
-    if (!uid) return;
-    await supabase.from('quiz_attempts').insert({
-      user_id: uid,
-      course_id: a.courseId,
-      lesson_id: a.lessonId,
-      course_title: a.courseTitle.slice(0, 200),
-      lesson_title: a.lessonTitle.slice(0, 200),
-      score: a.score,
-      total: a.total,
-      percent: Math.round((a.score / a.total) * 100),
-      passed: a.passed,
-      wrong: a.wrong.slice(0, 100).map((w) => ({ i: w.i, q: w.q.slice(0, 300) })),
-    });
+    if (!isSupabaseConfigured() || !exerciseId || !UUID_RE.test(exerciseId)) return 'skipped';
+    const { data } = await supabase.auth.getSession();
+    if (!data?.session) return 'skipped';
+    const { error } = await supabase.rpc('submit_quiz', { p_exercise: exerciseId, p_lang: lang, p_picks: picks });
+    return error ? 'failed' : 'saved';
   } catch {
-    /* suivi facultatif */
+    return 'failed';
   }
 }
 

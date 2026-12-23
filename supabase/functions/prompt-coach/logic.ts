@@ -5,10 +5,11 @@
  * « Faire corriger par Mansara ». Cette fonction :
  *   1. vérifie qui il est (jeton de connexion) et coupe l'IA pour un compte enfant sans l'accord de l'adulte,
  *   2. lit l'atelier avec les droits de l'élève (un atelier verrouillé ou non publié est introuvable),
- *   3. applique les limites (corrections/jour par élève, plafond mensuel global = plafond de dépense),
+ *   3. RÉSERVE une place dans les limites AVANT d'appeler l'IA (corrections/jour et /mois par élève, plafond mensuel
+ *      global = plafond de dépense), de façon atomique en base (ai_reserve) ; rendue si l'IA échoue (ai_release),
  *   4. fait noter la demande critère par critère par un « cerveau » (Gemini, Groq ou Claude),
  *      avec un conseil qui devient plus précis à chaque tentative (niveaux 1 → 4, décidés par le serveur),
- *   5. enregistre la tentative dans `prompt_attempts` (c'est ce qui compte le quota).
+ *   5. enregistre la tentative dans `prompt_attempts` (historique ; le quota est compté dans `ai_usage`).
  *
  * L'exemple de bonne demande n'est renvoyé qu'après réussite ou au niveau 4 (dernier recours).
  * Sans clé IA : correction de secours par mots-clés (gratuite, plus simple), clairement signalée.
@@ -40,15 +41,21 @@ export interface PromptTask {
   pass?: number;
 }
 
+export type Reservation = { ok: true; id: string; remaining_today: number } | { ok: false; code: 'daily_quota' | 'user_monthly' | 'monthly_cap' | 'bad_request' };
+
 export interface Deps {
-  config: { dailyQuota: number; monthlyCap: number; hasKey: boolean; allowedOrigin: string };
+  config: { dailyQuota: number; monthlyCap: number; userMonthlyCap: number; hasKey: boolean; allowedOrigin: string };
   getUser(token: string): Promise<{ id: string } | null>;
   getUserLang(userId: string): Promise<Lang>;
   getChildLink(userId: string): Promise<{ ai_allowed: boolean; suspended: boolean } | null>;
   /** Lu avec les droits de l'ÉLÈVE : null si introuvable, verrouillé ou pas un atelier. */
   getTask(exerciseId: string, userToken: string, lang: Lang): Promise<PromptTask | null>;
-  /** Tentatives : aujourd'hui (cet élève), ce mois-ci (tous), sur cet atelier (cet élève). */
-  counts(userId: string, exerciseId: string): Promise<{ today: number; month: number; exercise: number }>;
+  /** Nombre de tentatives de cet élève sur cet atelier (fixe le niveau du conseil). */
+  exerciseCount(userId: string, exerciseId: string): Promise<number>;
+  /** Réserve atomiquement une place dans les limites (aujourd'hui, ce mois pour l'élève, ce mois pour tous). */
+  reserve(userId: string): Promise<Reservation>;
+  /** Rend une réservation quand l'IA n'a pas pu corriger. */
+  release(reservationId: string): Promise<void>;
   callModel(system: string, user: string): Promise<string>;
   record(row: {
     user_id: string;
@@ -74,6 +81,7 @@ const MSG = {
     notFound: 'Atelier introuvable.',
     daily: "Tu as utilisé toutes tes corrections pour aujourd'hui. Reviens demain !",
     monthly: "Mansara est en pause jusqu'au mois prochain pour les ateliers.",
+    userMonthly: 'Tu as utilisé toutes tes corrections du mois. Reviens le mois prochain !',
     ai: "Mansara est momentanément indisponible. Réessaie dans une minute — cette tentative ne compte pas.",
     server: 'Erreur du serveur. Réessaie dans un instant.',
     fallbackOk: 'Bravo, ta demande contient tout ce qu’il faut ! Compare-la avec l’exemple ci-dessous.',
@@ -88,6 +96,7 @@ const MSG = {
     notFound: 'Workshop not found.',
     daily: "You've used all your checks for today. Come back tomorrow!",
     monthly: 'Mansara is paused for workshops until next month.',
+    userMonthly: "You've used all your checks for this month. Come back next month!",
     ai: "Mansara is temporarily unavailable. Try again in a minute — this attempt doesn't count.",
     server: 'Server error. Please try again in a moment.',
     fallbackOk: 'Well done, your request has everything it needs! Compare it with the example below.',
@@ -246,11 +255,16 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     const task = await deps.getTask(exerciseId, token, lang);
     if (!task) return json(404, { error: m.notFound, code: 'not_found' }, origin);
 
-    const counts = await deps.counts(user.id, exerciseId);
-    if (counts.today >= deps.config.dailyQuota) return json(429, { error: m.daily, code: 'daily_quota' }, origin);
-    if (counts.month >= deps.config.monthlyCap) return json(503, { error: m.monthly, code: 'monthly_cap' }, origin);
+    const done = await deps.exerciseCount(user.id, exerciseId);
+    // Réservation atomique AVANT l'appel à l'IA : des demandes simultanées ne dépassent pas la limite.
+    const res = await deps.reserve(user.id);
+    if (!res.ok) {
+      if (res.code === 'daily_quota') return json(429, { error: m.daily, code: 'daily_quota' }, origin);
+      if (res.code === 'user_monthly') return json(429, { error: m.userMonthly, code: 'user_monthly' }, origin);
+      return json(503, { error: m.monthly, code: 'monthly_cap' }, origin);
+    }
 
-    const level = Math.min(counts.exercise + 1, MAX_LEVEL);
+    const level = Math.min(done + 1, MAX_LEVEL);
     let results: Record<string, boolean>;
     let feedback: string;
     const viaAi = deps.config.hasKey;
@@ -263,7 +277,10 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       } catch {
         parsed = null;
       }
-      if (!parsed) return json(502, { error: m.ai, code: 'ai_unavailable' }, origin);
+      if (!parsed) {
+        await deps.release(res.id).catch(() => undefined);
+        return json(502, { error: m.ai, code: 'ai_unavailable' }, origin);
+      }
       results = parsed.criteria;
       feedback = parsed.feedback;
     } else {
@@ -295,10 +312,10 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
         passed,
         feedback,
         level,
-        attempt: counts.exercise + 1,
+        attempt: done + 1,
         via_ai: viaAi,
         example: passed || level >= MAX_LEVEL ? task.example : null,
-        remaining_today: Math.max(0, deps.config.dailyQuota - counts.today - 1),
+        remaining_today: res.remaining_today,
       },
       origin
     );

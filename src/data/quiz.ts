@@ -3,8 +3,8 @@
  *
  * Le quiz est stocké dans une exercice normale (type = 'quiz') : les questions sont écrites en JSON
  * dans le champ « consigne » de chaque langue (FR et EN), ce qui garde le modèle de données bilingue
- * sans nouvelle table. Les bonnes réponses sont vérifiées dans le navigateur de l'élève :
- * c'est un outil d'entraînement, pas un examen noté.
+ * sans nouvelle table. La correction affichée est faite dans le navigateur (elle marche hors connexion) ;
+ * la note enregistrée, elle, est recalculée par la base (fonction submit_quiz).
  */
 export interface QuizQuestion {
   /** Énoncé de la question */

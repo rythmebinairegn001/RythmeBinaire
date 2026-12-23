@@ -249,17 +249,25 @@ export default function App() {
   }, [sessionUser, courses]);
 
   // Fetch courses from Supabase or fallback
+  // Les quiz ne sont envoyés qu'aux personnes connectées : on recharge donc les cours à la connexion.
+  // Si la session existait déjà au démarrage, ils sont déjà complets : pas de second téléchargement.
+  const coursesLoadRef = useRef<{ lang: string; uid: string | null } | null>(null);
   useEffect(() => {
-    let isMounted = true;
-    fetchPublishedCourses(lang).then((data) => {
-      if (isMounted && data) {
-        setCourses(data);
+    void (async () => {
+      let uid: string | null = sessionUser?.id ?? null;
+      if (!uid && isSupabaseConfigured()) {
+        try {
+          uid = (await supabase.auth.getSession()).data.session?.user.id ?? null;
+        } catch { /* pas de session lisible : visiteur */ }
       }
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, [lang]);
+      const last = coursesLoadRef.current;
+      if (last && last.lang === lang && (!uid || last.uid === uid)) return;
+      const request = { lang, uid };
+      coursesLoadRef.current = request;
+      const data = await fetchPublishedCourses(lang);
+      if (data && coursesLoadRef.current === request) setCourses(data);
+    })();
+  }, [lang, sessionUser?.id]);
 
   // Fetch or construct user profile from public.users table
   const fetchUserProfile = async (userId: string, authEmail: string, metadata: Record<string, unknown> = {}) => {
