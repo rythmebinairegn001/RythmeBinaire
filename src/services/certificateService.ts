@@ -2,7 +2,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 /**
  * Certificats vérifiables (voir supabase/certificats.sql).
- * La base décide si l'élève a droit au certificat (toutes les leçons terminées) ; ce fichier ne fait que l'appeler.
+ * La base décide si l'élève a droit au certificat (toutes les leçons terminées et tous les quiz réussis en ligne) ; ce fichier ne fait que l'appeler.
  */
 
 export interface Certificate {
@@ -25,10 +25,14 @@ export interface VerifiedCertificate {
   revoked: boolean;
 }
 
-export type CertError = 'not_finished' | 'no_content' | 'name_required' | 'not_authenticated' | 'unknown';
+export type CertError = 'not_finished' | 'quiz_required' | 'no_content' | 'name_required' | 'not_authenticated' | 'unknown';
 
 export const CERT_ERRORS: Record<CertError, { fr: string; en: string }> = {
   not_finished: { fr: 'Termine toutes les leçons du cours pour obtenir ton certificat.', en: 'Finish all the lessons of the course to get your certificate.' },
+  quiz_required: {
+    fr: 'Il te reste au moins un quiz à réussir en ligne. Refais les quiz faits sans connexion ou pas encore validés, puis redemande ton certificat.',
+    en: 'You still have at least one quiz to pass online. Retake the quizzes done offline or not passed yet, then ask for your certificate again.',
+  },
   no_content: { fr: "Ce cours d'exemple ne délivre pas de certificat.", en: 'This sample course does not issue a certificate.' },
   name_required: { fr: 'Écris ton nom complet pour qu’il apparaisse sur le certificat.', en: 'Enter your full name so it appears on the certificate.' },
   not_authenticated: { fr: 'Connecte-toi pour obtenir ton certificat.', en: 'Log in to get your certificate.' },
@@ -62,7 +66,7 @@ export async function issueCertificate(courseId: string, name?: string): Promise
   const { data, error } = await supabase.rpc('issue_certificate', { p_course_id: courseId, p_name: name?.trim() || null });
   if (error) {
     const m = error.message || '';
-    const k = (['not_finished', 'no_content', 'name_required', 'not_authenticated'] as const).find((x) => m.includes(x)) ?? 'unknown';
+    const k = (['not_finished', 'quiz_required', 'no_content', 'name_required', 'not_authenticated'] as const).find((x) => m.includes(x)) ?? 'unknown';
     throw new Error(k);
   }
   const row = (Array.isArray(data) ? data[0] : data) as Certificate | undefined;

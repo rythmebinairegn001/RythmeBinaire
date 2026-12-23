@@ -123,7 +123,7 @@ end $$;
 revoke all on function public.submit_quiz(uuid, text, jsonb) from public, anon;
 grant execute on function public.submit_quiz(uuid, text, jsonb) to authenticated, service_role;
 
--- À lancer seulement quand le site qui utilise submit_quiz est en ligne :
+-- Appliqué le 23/12/2026, une fois le site qui utilise submit_quiz en ligne :
 -- 1) plus d'écriture directe des notes ; 2) les quiz (et leurs réponses) ne sont plus lisibles sans compte.
 drop policy if exists "Student records own quiz attempts" on public.quiz_attempts;
 alter policy "Read exercise translations" on public.exercise_translations using (
@@ -137,3 +137,32 @@ alter policy "Read exercise translations" on public.exercise_translations using 
        and (e.type <> 'quiz' or auth.uid() is not null)
   )
 );
+
+-- 3) Certificat (cours ou parcours) : chaque quiz doit avoir été réussi en ligne, note calculée par le serveur.
+create or replace function public.trg_certificate_requires_quizzes() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare v_courses text[];
+begin
+  if new.course_id like 'path:%' then
+    select course_ids::text[] into v_courses from learning_paths where 'path:' || id::text = new.course_id;
+  else
+    v_courses := array[new.course_id];
+  end if;
+  if exists (
+    select 1 from exercises e
+      join lessons l on l.id = e.lesson_id
+      join modules m on m.id = l.module_id
+     where e.type = 'quiz' and m.course_id::text = any (v_courses)
+       and not exists (
+         select 1 from quiz_attempts q
+          where q.user_id = new.user_id and q.lesson_id = l.id::text and q.passed)
+  ) then
+    raise exception 'quiz_required';
+  end if;
+  return new;
+end $$;
+revoke all on function public.trg_certificate_requires_quizzes() from public, anon, authenticated;
+
+create or replace trigger certificate_requires_quizzes
+  before insert on public.certificates
+  for each row execute function public.trg_certificate_requires_quizzes();

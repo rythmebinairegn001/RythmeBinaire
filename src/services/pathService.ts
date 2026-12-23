@@ -68,7 +68,7 @@ export async function issuePathCertificate(pathId: string, name?: string): Promi
   const { data, error } = await supabase.rpc('issue_path_certificate', { p_path_id: pathId, p_name: name?.trim() || null });
   if (error) {
     const m = error.message || '';
-    const k = (['not_finished', 'no_content', 'name_required', 'not_authenticated'] as const).find((x) => m.includes(x)) ?? 'unknown';
+    const k = (['not_finished', 'quiz_required', 'no_content', 'name_required', 'not_authenticated'] as const).find((x) => m.includes(x)) ?? 'unknown';
     throw new Error(k);
   }
   const row = (Array.isArray(data) ? data[0] : data) as Certificate | undefined;
