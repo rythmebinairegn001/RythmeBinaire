@@ -272,6 +272,6 @@ export async function createSlot(teacherId: string, i: { startsAtIso: string; du
 
 /** Annule un créneau (libre ou réservé) : il disparaît des listes et le quota de l'élève est rendu. */
 export async function cancelSlot(slotId: string): Promise<void> {
-  const { error } = await supabase.from('tutoring_slots').update({ status: 'cancelled', booked_by: null }).eq('id', slotId);
+  const { error } = await supabase.from('tutoring_slots').update({ status: 'cancelled' }).eq('id', slotId);
   if (error) throw new Error(errorKind(error.message));
 }

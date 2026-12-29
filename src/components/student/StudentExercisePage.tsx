@@ -265,8 +265,12 @@ const CodeExercisePage: React.FC<Props> = ({
       const updatedQuota = await getDailyHintQuota(user.id);
       setQuota(updatedQuota);
 
-      // Switch to hints tab to view it
+      // Ouvre l'onglet des indices et amène le nouvel indice à l'écran
       setActiveTab('hints');
+      setTimeout(() => {
+        const cards = document.querySelectorAll('#exercise-hints-panel [data-hint]');
+        cards[cards.length - 1]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 80);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : t.exercise.quotaReached;
       setQuotaErrorMessage(msg);
@@ -325,7 +329,7 @@ const CodeExercisePage: React.FC<Props> = ({
 
             <div className="flex flex-col min-w-0">
               <span className="text-[11px] font-semibold text-[var(--color-accent-blue)] truncate">
-                {courseTranslation.title} • Module {lesson.position}
+                {courseTranslation.title}
               </span>
               <h1 className="text-xs sm:text-sm font-bold text-[var(--color-text-main)] truncate sm:max-w-md">
                 {lessonTranslation.title}
@@ -449,9 +453,6 @@ const CodeExercisePage: React.FC<Props> = ({
                     <span className="text-xs font-bold tracking-wide uppercase text-[var(--color-accent-blue)]">
                       {t.exercise.screenTitle}
                     </span>
-                    <span className="text-[11px] font-mono text-[var(--color-text-muted)]">
-                      ID: {exercise.id}
-                    </span>
                   </div>
                   <h2 className="text-lg font-bold text-[var(--color-text-main)]">
                     {lessonTranslation.title}
@@ -474,7 +475,7 @@ const CodeExercisePage: React.FC<Props> = ({
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] flex items-center justify-between">
                       <span>{t.exercise.testDetails}</span>
                       <span className="text-[11px] font-mono font-normal">
-                        {tests.filter((t) => !t.is_hidden).length} test(s) visible(s)
+                        {tests.filter((t) => !t.is_hidden).length} {lang === 'fr' ? 'test(s) visible(s)' : 'visible test(s)'}
                       </span>
                     </h3>
 
@@ -501,7 +502,7 @@ const CodeExercisePage: React.FC<Props> = ({
                               <span className="text-[10px] font-sans text-slate-400 font-semibold">
                                 {t.exercise.expectedOutput} :
                               </span>
-                              <code className="text-emerald-600 dark:text-emerald-400 font-bold">
+                              <code className="text-emerald-600 dark:text-emerald-400 font-bold whitespace-pre-wrap">
                                 {exercise.language === 'html' ? describeRule(testItem.expected_output, lang) : testItem.expected_output}
                               </code>
                             </div>
@@ -591,6 +592,7 @@ const CodeExercisePage: React.FC<Props> = ({
                       <div
                         key={hint.id || idx}
                         id={`hint-item-${idx + 1}`}
+                        data-hint
                         className={`p-4 rounded-2xl transition space-y-3 ${
                           isFinalSolution
                             ? 'bg-amber-500/10 border-2 border-orange-500/90 dark:border-orange-500 shadow-md shadow-orange-500/10'
@@ -848,7 +850,7 @@ const CodeExercisePage: React.FC<Props> = ({
                 <div className="space-y-2 pt-2 border-t border-[var(--color-card-border)]">
                   <h4 className="text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5" />
-                    <span>Détails des tests non validés :</span>
+                    <span>{lang === 'en' ? 'Tests that did not pass:' : 'Détails des tests non validés :'}</span>
                   </h4>
                   <div className="space-y-2">
                     {executionResult.failed_tests.map((ft, idx) => (
@@ -864,13 +866,13 @@ const CodeExercisePage: React.FC<Props> = ({
                         {ft.expected && (
                           <div className="text-[11px] text-slate-600 dark:text-slate-300">
                             <span className="font-bold">{t.exercise.expectedOutput} : </span>
-                            <code>{ft.expected}</code>
+                            <code className="block whitespace-pre-wrap">{ft.expected}</code>
                           </div>
                         )}
                         {ft.actual && (
                           <div className="text-[11px] text-slate-600 dark:text-slate-300">
                             <span className="font-bold">{t.exercise.actualOutput} : </span>
-                            <code>{ft.actual}</code>
+                            <code className="block whitespace-pre-wrap">{ft.actual}</code>
                           </div>
                         )}
                       </div>

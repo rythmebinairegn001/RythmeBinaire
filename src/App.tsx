@@ -591,7 +591,7 @@ export default function App() {
         {loading ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-3 py-24">
             <span className="w-8 h-8 border-3 border-slate-900 border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs font-semibold text-slate-500">Chargement de RythmeBinaireGn...</span>
+            <span className="text-xs font-semibold text-slate-500">{lang === 'en' ? 'Loading RythmeBinaireGn...' : 'Chargement de RythmeBinaireGn...'}</span>
           </div>
         ) : (
           <>
@@ -806,7 +806,7 @@ export default function App() {
                     if (!activeLesson) {
                       return (
                         <div className="p-8 text-center text-slate-500">
-                          Leçon introuvable.
+                          {lang === 'en' ? 'Lesson not found.' : 'Leçon introuvable.'}
                         </div>
                       );
                     }
@@ -914,14 +914,14 @@ export default function App() {
                 ) : (
                   <div className="text-center py-16 space-y-4">
                     <p className="text-sm font-semibold text-slate-700">
-                      Vous n'êtes pas connecté.
+                      {lang === 'fr' ? 'Vous n’êtes pas connecté.' : 'You are not signed in.'}
                     </p>
                     <button
                       type="button"
                       onClick={() => setCurrentView('login')}
                       className="px-5 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-semibold"
                     >
-                      Se connecter
+                      {lang === 'fr' ? 'Se connecter' : 'Sign in'}
                     </button>
                   </div>
                 )}

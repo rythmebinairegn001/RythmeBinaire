@@ -135,7 +135,7 @@ export const CourseDetailModal: React.FC<Props> = ({
 
                     <div className="flex items-center gap-1 text-[11px] text-slate-400 font-medium shrink-0">
                       <Lock className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Leçons & code</span>
+                      <span className="hidden sm:inline">{lang === 'en' ? 'Lessons & code' : 'Leçons & code'}</span>
                     </div>
                   </div>
                 );

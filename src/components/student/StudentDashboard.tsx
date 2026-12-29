@@ -1,5 +1,5 @@
 import { displayContact } from '../../lib/phone';
-import { trackInfo } from '../../lib/tracks';
+import { levelLabel, trackInfo } from '../../lib/tracks';
 import React from 'react';
 import {
   GraduationCap,
@@ -208,10 +208,6 @@ export const StudentDashboard: React.FC<Props> = ({
       {/* 1. Nouvel élève : premier pas avec l'IA */}
       {showStart && <StartHere lang={lang} completedLessonIds={completedIds} onOpenLesson={onContinueCourse} />}
 
-      {/* 1a. Notifications (cachées s'il n'y en a pas) */}
-      <NotificationsPanel userId={user.id} lang={lang} hasEmail={!isChildAccount} />
-
-      <OfflinePanel lang={lang} />
       </div>
 
       <div id="sec-courses" className="scroll-mt-28">
@@ -293,7 +289,7 @@ export const StudentDashboard: React.FC<Props> = ({
                       </span>
 
                       <span className="text-xs font-semibold text-slate-500 capitalize">
-                        {course.level}
+                        {levelLabel(course.level, lang)}
                       </span>
                     </div>
 
@@ -374,6 +370,11 @@ export const StudentDashboard: React.FC<Props> = ({
         )}
       </div>
       </div>
+
+      {/* 1a. Notifications (cachées s'il n'y en a pas) */}
+      <NotificationsPanel userId={user.id} lang={lang} hasEmail={!isChildAccount} />
+
+      <OfflinePanel lang={lang} />
 
       {/* 1b. Série de jours et badges */}
       <div id="sec-progress" className="scroll-mt-28">

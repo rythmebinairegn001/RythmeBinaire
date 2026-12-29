@@ -172,7 +172,7 @@ export const CourseCatalogPage: React.FC<Props> = ({
             }}
             className="text-xs font-semibold text-blue-600 hover:underline"
           >
-            Réinitialiser tous les filtres
+            {lang === 'en' ? 'Reset all filters' : 'Réinitialiser tous les filtres'}
           </button>
         </div>
       ) : (

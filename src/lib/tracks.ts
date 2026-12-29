@@ -59,3 +59,11 @@ export function trackLabel(id: string | undefined | null, lang: string): string 
   const t = trackInfo(id);
   return lang === 'en' ? t.en : t.fr;
 }
+
+/** Niveau d'un cours, traduit (« debutant » → « Débutant » / « Beginner »). */
+export function levelLabel(level: string | undefined | null, lang: string): string {
+  const fr = lang !== 'en';
+  if (level === 'intermediaire') return fr ? 'Intermédiaire' : 'Intermediate';
+  if (level === 'avance') return fr ? 'Avancé' : 'Advanced';
+  return fr ? 'Débutant' : 'Beginner';
+}

@@ -1,4 +1,4 @@
-import { trackInfo } from '../../lib/tracks';
+import { levelLabel, trackInfo } from '../../lib/tracks';
 import React, { useState } from 'react';
 import {
   ArrowLeft,
@@ -98,7 +98,7 @@ export const StudentCoursePage: React.FC<Props> = ({
               </span>
 
               <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--color-bg-app)] text-[var(--color-text-muted)] border border-[var(--color-card-border)] capitalize">
-                {course.level}
+                {levelLabel(course.level, lang)}
               </span>
 
               {isEnrolled && (
@@ -152,7 +152,7 @@ export const StudentCoursePage: React.FC<Props> = ({
                   />
                 </div>
                 <span className="text-[11px] text-[var(--color-text-muted)] block text-center font-medium">
-                  {completedCount} sur {totalLessons} leçons terminées
+                  {lang === 'en' ? `${completedCount} of ${totalLessons} lessons completed` : `${completedCount} sur ${totalLessons} leçons terminées`}
                 </span>
               </div>
             ) : (
@@ -183,7 +183,7 @@ export const StudentCoursePage: React.FC<Props> = ({
             {t.student.modulesAndLessons}
           </h2>
           <p className="text-xs sm:text-sm text-[var(--color-text-muted)] mt-1">
-            Progressez à votre rythme à travers le programme officiel RythmeBinaireGn.
+            {lang === 'en' ? 'Move through the official RythmeBinaireGn syllabus at your own pace.' : 'Progressez à votre rythme à travers le programme officiel RythmeBinaireGn.'}
           </p>
         </div>
 
@@ -246,7 +246,7 @@ export const StudentCoursePage: React.FC<Props> = ({
                               </span>
                               {lesson.exercise && (
                                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                                  {t.student.lessonHasExercise}
+                                  {lesson.exercise.type === 'quiz' ? t.student.lessonHasQuiz : lesson.exercise.type === 'prompt' ? t.student.lessonHasWorkshop : t.student.lessonHasExercise}
                                 </span>
                               )}
                             </div>
@@ -267,7 +267,7 @@ export const StudentCoursePage: React.FC<Props> = ({
                               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-bold border border-amber-500/30 transition"
                             >
                               <Sparkles className="w-3 h-3 text-amber-500" />
-                              <span>{t.student.doExerciseBtn}</span>
+                              <span>{lesson.exercise.type === 'quiz' ? t.student.doQuizBtn : lesson.exercise.type === 'prompt' ? t.student.doWorkshopBtn : t.student.doExerciseBtn}</span>
                             </button>
                           )}
 

@@ -278,18 +278,17 @@ async function recordSubmission(
   // Save to Supabase if configured
   if (isSupabaseConfigured()) {
     try {
-      await supabase.from('exercise_submissions').insert([
+      // La base crée elle-même l'identifiant (uuid) et la date ; elle ne garde pas la sortie du programme.
+      const { error } = await supabase.from('exercise_submissions').insert([
         {
-          id: submissionRecord.id,
           user_id: userId,
           exercise_id: exerciseId,
-          code_submitted: code,
+          code_submitted: code.slice(0, 20000),
           status: result.status,
-          output: result.output,
-          execution_time_ms: result.execution_time_ms,
-          created_at: submissionRecord.created_at,
+          execution_time_ms: Math.round(result.execution_time_ms || 0),
         },
       ]);
+      if (error) console.warn('Could not persist submission to Supabase:', error.message);
     } catch (err) {
       console.warn('Could not persist submission to Supabase:', err);
     }

@@ -275,7 +275,7 @@ export const TeacherSpace: React.FC<Props> = ({ user, lang, courses, onBack }) =
         </p>
       </div>
 
-      <NotificationsPanel userId={user.id} lang={lang} />
+      <NotificationsPanel userId={user.id} lang={lang} forTeacher />
 
       {message && (
         <div role="status" className={`rounded-2xl border px-4 py-3 text-sm ${message.kind === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-800'}`}>

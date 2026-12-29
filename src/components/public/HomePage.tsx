@@ -634,7 +634,9 @@ export const HomePage: React.FC<Props> = ({
           </button>
         </p>
         <p className="mt-2 text-[11px] text-slate-600 text-center sm:text-left">
-          Conçu pour l’Afrique de l’Ouest et tous les apprenants francophones et anglophones.
+          {lang === 'fr'
+            ? 'Conçu pour l’Afrique de l’Ouest et tous les apprenants francophones et anglophones.'
+            : 'Built for West Africa and for all French- and English-speaking learners.'}
         </p>
       </footer>
     </div>

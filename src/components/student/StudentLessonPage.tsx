@@ -204,7 +204,7 @@ export const StudentLessonPage: React.FC<Props> = ({
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-bold text-xs transition shadow-sm"
                 >
                   <Sparkles className="w-3.5 h-3.5 fill-current" />
-                  <span>{t.student.doExerciseBtn}</span>
+                  <span>{lesson.exercise.type === 'quiz' ? t.student.doQuizBtn : lesson.exercise.type === 'prompt' ? t.student.doWorkshopBtn : t.student.doExerciseBtn}</span>
                 </button>
               </div>
             </div>
