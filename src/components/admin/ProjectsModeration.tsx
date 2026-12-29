@@ -5,12 +5,12 @@ import { adminMute } from '../../services/forumService';
 import { ProjectCover } from '../projects/ProjectCover';
 
 const BTN = 'px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 disabled:opacity-50';
-type Tab = 'pending' | 'flagged' | 'all' | 'comments';
+type Tab = 'all' | 'pending' | 'comments';
 
-/** Admin : valider les projets avant leur publication, puis modérer les projets et les commentaires. */
+/** Admin : les projets sont publiés directement ; ici on surveille, on retire et on traite les signalements. */
 export const ProjectsModeration: React.FC<{ lang: PreferredLanguage; onPending?: (n: number) => void }> = ({ lang, onPending }) => {
   const fr = lang === 'fr';
-  const [tab, setTab] = useState<Tab>('pending');
+  const [tab, setTab] = useState<Tab>('all');
   const [items, setItems] = useState<AdminProject[] | null>(null);
   const [comments, setComments] = useState<AdminProjectComment[] | null>(null);
   const [flagged, setFlagged] = useState(true);
@@ -24,7 +24,7 @@ export const ProjectsModeration: React.FC<{ lang: PreferredLanguage; onPending?:
     } else {
       const r = await adminProjects(tab);
       setItems(r.ok ? r.data : []); setError(!r.ok);
-      if (r.ok && tab === 'pending') onPending?.(r.data.length);
+      if (r.ok) onPending?.(r.data.filter((p) => p.status === 'pending' || (p.status === 'approved' && p.reports > 0)).length);
     }
   }, [tab, flagged, onPending]);
   useEffect(() => { setItems(null); setComments(null); void refresh(); }, [refresh]);
@@ -48,8 +48,8 @@ export const ProjectsModeration: React.FC<{ lang: PreferredLanguage; onPending?:
   };
   const mute = (id: string, on: boolean) => void run(() => adminMute(id, on, ''));
   const muteBtn = (x: { author_id: string; author_muted: boolean }) => <button type="button" className={BTN} disabled={busy} onClick={() => mute(x.author_id, !x.author_muted)}>{x.author_muted ? (fr ? 'Rendre la parole' : 'Unmute') : fr ? "Empêcher l'auteur d'écrire" : 'Mute author'}</button>;
-  const TABS: [Tab, string][] = [['pending', fr ? 'À valider' : 'To review'], ['flagged', fr ? 'Signalés' : 'Reported'], ['all', fr ? 'Tous les projets' : 'All projects'], ['comments', fr ? 'Commentaires' : 'Comments']];
-  const STATUS: Record<string, string> = fr ? { pending: 'En attente', approved: 'Publié', rejected: 'À revoir', hidden: 'Masqué', visible: 'Visible' } : { pending: 'Pending', approved: 'Published', rejected: 'Needs changes', hidden: 'Hidden', visible: 'Visible' };
+  const TABS: [Tab, string][] = [['all', fr ? 'Tous les projets' : 'All projects'], ['pending', fr ? 'À vérifier' : 'To check'], ['comments', fr ? 'Commentaires' : 'Comments']];
+  const STATUS: Record<string, string> = fr ? { pending: 'Retiré, à vérifier', approved: 'Publié', rejected: 'À revoir', hidden: 'Masqué', visible: 'Visible' } : { pending: 'Removed, to check', approved: 'Published', rejected: 'Needs changes', hidden: 'Hidden', visible: 'Visible' };
   const loading = tab === 'comments' ? comments === null : items === null;
   const empty = tab === 'comments' ? comments?.length === 0 : items?.length === 0;
 
@@ -57,7 +57,7 @@ export const ProjectsModeration: React.FC<{ lang: PreferredLanguage; onPending?:
     <div id="projects-moderation" className="space-y-4">
       <div>
         <h2 className="font-display text-xl font-bold text-slate-900">{fr ? 'Projets des élèves' : 'Student projects'}</h2>
-        <p className="text-sm text-slate-600">{fr ? "Ouvre le lien et regarde l'image avant de publier : la page est visible par tout le monde." : 'Open the link and check the image before publishing: the page is visible to everyone.'}</p>
+        <p className="text-sm text-slate-600">{fr ? "Les projets sont publiés directement. Passe souvent ici : un projet signalé par 3 personnes est retiré et t'attend dans « À vérifier »." : 'Projects are published directly. Check here often: a project reported by 3 people is removed and waits for you in “To check”.'}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         {TABS.map(([id, label]) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={tab === id ? 'px-3 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white border border-purple-600' : BTN}>{label}</button>)}
@@ -70,7 +70,7 @@ export const ProjectsModeration: React.FC<{ lang: PreferredLanguage; onPending?:
       )}
       {error && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{fr ? 'Impossible pour le moment. Réessaie.' : 'Not possible right now. Try again.'}</p>}
       {loading && <p className="text-sm text-slate-500">{fr ? 'Chargement…' : 'Loading…'}</p>}
-      {empty && !error && <p className="text-sm text-slate-600">{tab === 'pending' ? (fr ? 'Aucun projet à valider.' : 'No projects to review.') : fr ? 'Rien ici.' : 'Nothing here.'}</p>}
+      {empty && !error && <p className="text-sm text-slate-600">{tab === 'pending' ? (fr ? 'Aucun projet à vérifier.' : 'No projects to check.') : fr ? 'Rien ici pour le moment.' : 'Nothing here yet.'}</p>}
       {tab !== 'comments' && (
         <ul className="space-y-3">
           {items?.map((p) => (

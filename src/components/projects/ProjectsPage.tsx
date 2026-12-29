@@ -127,7 +127,7 @@ const Detail: React.FC<{ id: string; lang: Lang; viewer: Viewer; onBack: () => v
             <h1 className="font-display text-2xl font-bold text-slate-900 break-words">{p.title}</h1>
             <p className="text-sm text-slate-600">{fr ? 'Par' : 'By'} {p.author_name}{p.published_at && live && ` · ${when(p.published_at, lang)}`}</p>
           </div>
-          {!live && <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{fr ? "Ce projet n'est pas encore public. Toi seul peux le voir ici." : 'This project is not public yet. Only you can see it here.'}</p>}
+          {!live && <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{fr ? "Ce projet n'est pas public en ce moment. Toi seul peux le voir ici." : 'This project is not public right now. Only you can see it here.'}</p>}
           <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap break-words">{p.description}</p>
           {p.link && !viewer.child && (
             <div className="space-y-1.5">
@@ -173,6 +173,7 @@ const Editor: React.FC<{ lang: Lang; initial: ProjectForm; oldRev: string | null
     if (r.ok) onDone(); else setError(r.error);
   };
   const showOld = f.image === null && f.hasOldImage && f.id && oldRev;
+  const over = f.description.trim().length - PROJECT_LIMITS.descMax;
   const label = 'block text-sm font-semibold text-slate-800';
   return (
     <form id="project-form" onSubmit={(e) => void submit(e)} className="max-w-2xl mx-auto space-y-5">
@@ -189,8 +190,12 @@ const Editor: React.FC<{ lang: Lang; initial: ProjectForm; oldRev: string | null
       </div>
       <div className="space-y-1.5">
         <label htmlFor="project-desc" className={label}>Description</label>
-        <textarea id="project-desc" className={`${FIELD} min-h-[120px]`} maxLength={PROJECT_LIMITS.descMax} value={f.description} onChange={(e) => set({ description: e.target.value })} placeholder={fr ? "À quoi il sert ? Comment l'as-tu fait ?" : 'What is it for? How did you make it?'} />
-        <p className="text-xs text-slate-600">{f.description.trim().length} / {PROJECT_LIMITS.descMax}</p>
+        <textarea id="project-desc" className={`${FIELD} min-h-[120px]`} aria-invalid={over > 0} aria-describedby="project-desc-count" value={f.description} onChange={(e) => set({ description: e.target.value })} placeholder={fr ? "À quoi il sert ? Comment l'as-tu fait ?" : 'What is it for? How did you make it?'} />
+        <p id="project-desc-count" role={over > 0 ? 'alert' : undefined} className={over > 0 ? 'text-sm font-semibold text-amber-700' : 'text-xs text-slate-600'}>
+          {over > 0
+            ? fr ? `Trop long : enlève ${over} caractère${over > 1 ? 's' : ''} pour pouvoir publier.` : `Too long: remove ${over} character${over > 1 ? 's' : ''} to publish.`
+            : `${f.description.trim().length} / ${PROJECT_LIMITS.descMax}`}
+        </p>
       </div>
       <div className="space-y-1.5">
         <label htmlFor="project-link" className={label}>{fr ? 'Lien de ton projet' : 'Link to your project'}</label>
@@ -212,16 +217,16 @@ const Editor: React.FC<{ lang: Lang; initial: ProjectForm; oldRev: string | null
       </label>
       <ProjectAlert error={error} lang={lang} />
       <div className="flex flex-wrap gap-2">
-        <button id="project-send" type="submit" className={MAIN} disabled={!ok || busy !== null}>{busy === 'send' ? (fr ? 'Envoi…' : 'Sending…') : fr ? 'Envoyer pour validation' : 'Send for approval'}</button>
+        <button id="project-send" type="submit" className={MAIN} disabled={!ok || busy !== null || over > 0}>{busy === 'send' ? (fr ? 'Publication…' : 'Publishing…') : f.id ? (fr ? 'Enregistrer' : 'Save') : fr ? 'Publier' : 'Publish'}</button>
         <button type="button" className={BTN} onClick={onCancel}>{fr ? 'Annuler' : 'Cancel'}</button>
       </div>
-      <p className="text-xs text-slate-600">{fr ? "L'administrateur regarde chaque projet avant de le publier. Si tu le modifies plus tard, il repasse en validation." : 'The administrator reviews every project before publishing it. If you edit it later, it goes back for approval.'}</p>
+      <p className="text-xs text-slate-600">{fr ? "Ton projet est visible tout de suite. S'il ne respecte pas les règles, il peut être signalé puis retiré." : 'Your project is visible right away. If it breaks the rules, it can be reported and removed.'}</p>
     </form>
   );
 };
 
 const STATUS: Record<MyProject['status'], { fr: string; en: string; cls: string }> = {
-  pending: { fr: 'En attente de validation', en: 'Waiting for approval', cls: 'bg-amber-50 border-amber-200 text-amber-900' },
+  pending: { fr: "En vérification par l'administrateur", en: 'Being checked by the administrator', cls: 'bg-amber-50 border-amber-200 text-amber-900' },
   approved: { fr: 'Publié', en: 'Published', cls: 'bg-emerald-50 border-emerald-200 text-emerald-900' },
   rejected: { fr: 'À revoir', en: 'Needs changes', cls: 'bg-amber-50 border-amber-200 text-amber-900' },
   hidden: { fr: "Retiré par l'administrateur", en: 'Removed by the administrator', cls: 'bg-slate-100 border-slate-200 text-slate-800' },
@@ -286,7 +291,7 @@ export const ProjectsPage: React.FC<Props> = ({ lang, loggedIn, member, child, o
       {openId ? (
         <Detail key={openId} id={openId} lang={lang} viewer={viewer} onBack={() => open(null)} />
       ) : screen === 'edit' && member ? (
-        <Editor lang={lang} initial={edit.form} oldRev={edit.rev} onCancel={() => { setScreen(edit.form.id ? 'mine' : 'list'); top(); }} onDone={() => { setSent(true); setScreen('mine'); top(); }} />
+        <Editor lang={lang} initial={edit.form} oldRev={edit.rev} onCancel={() => { setScreen(edit.form.id ? 'mine' : 'list'); top(); }} onDone={() => { setSent(true); setScreen(edit.form.id ? 'mine' : 'list'); top(); }} />
       ) : (
         <>
           <header className="flex flex-wrap items-end justify-between gap-4">
@@ -298,11 +303,11 @@ export const ProjectsPage: React.FC<Props> = ({ lang, loggedIn, member, child, o
           </header>
           {member && (
             <div role="tablist" className="flex border-b border-slate-200">
-              <button type="button" role="tab" aria-selected={screen !== 'mine'} className={tab(screen !== 'mine')} onClick={() => setScreen('list')}>{fr ? "Fil d'actualité" : 'Feed'}</button>
+              <button type="button" role="tab" aria-selected={screen !== 'mine'} className={tab(screen !== 'mine')} onClick={() => { setSent(false); setScreen('list'); }}>{fr ? "Fil d'actualité" : 'Feed'}</button>
               <button id="projects-mine" type="button" role="tab" aria-selected={screen === 'mine'} className={tab(screen === 'mine')} onClick={() => setScreen('mine')}>{fr ? 'Mes projets' : 'My projects'}</button>
             </div>
           )}
-          {sent && screen === 'mine' && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{fr ? "Projet envoyé ! Tu recevras une notification dans ton espace dès qu'il sera regardé." : 'Project sent! You will get a notification in your space once it has been reviewed.'}</p>}
+          {sent && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{edit.form.id ? (fr ? 'Modification enregistrée.' : 'Change saved.') : fr ? 'Ton projet est publié. Partage-le sur WhatsApp !' : 'Your project is published. Share it on WhatsApp!'}</p>}
           {screen === 'mine' && member ? (
             <Mine lang={lang} onOpen={open} onEdit={(p) => { setSent(false); setEdit({ form: { id: p.id, title: p.title, description: p.description, kind: p.kind, link: p.link || '', image: null, hasOldImage: !!p.image_rev }, rev: p.image_rev }); setScreen('edit'); top(); }} />
           ) : (

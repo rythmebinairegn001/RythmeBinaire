@@ -1,4 +1,8 @@
--- PROJETS DES ÉLÈVES : galerie publique validée par l'administrateur.
+-- PROJETS DES ÉLÈVES : fil d'actualité public.
+-- ATTENTION : depuis la migration projets_publication_directe (29/12/2026, décision d'Amadou), les projets sont publiés DIRECTEMENT.
+-- Différences avec le texte ci-dessous : colonne « reviewed », description jusqu'à 1000 caractères, project_submit crée en 'approved',
+-- une modification reste publiée (sauf après retrait), project_report remet un projet en 'pending' au 3e signalement,
+-- project_admin_list('pending') = retirés ou signalés, project_admin_action('approve') met reviewed = true.
 -- Déjà exécuté en ligne le 29/12/2026 (migration projets_eleves). Copie de référence : ne pas relancer.
 -- Règles : pas de compte enfant, validation avant publication, tout passe par des fonctions (aucun accès direct aux tables).
 

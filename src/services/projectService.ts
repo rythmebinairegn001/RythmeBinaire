@@ -3,7 +3,7 @@ import { validateText } from './forumService';
 
 /**
  * Projets des élèves. Voir supabase/projets-eleves.sql.
- * Tout passe par des fonctions de la base : c'est elle qui décide (validation par l'administrateur, comptes enfants exclus).
+ * Tout passe par des fonctions de la base : c'est elle qui décide (publication directe, retrait après 3 signalements, comptes enfants exclus).
  */
 export type ProjectKind = 'site' | 'affiche' | 'document' | 'code' | 'autre';
 export type ProjectStatus = 'pending' | 'approved' | 'rejected' | 'hidden';
@@ -18,7 +18,7 @@ export const PROJECT_KINDS: { id: ProjectKind; one: L; many: L }[] = [
 ];
 export const kindLabel = (k: string, lang: 'fr' | 'en') => PROJECT_KINDS.find((x) => x.id === k)?.one[lang] || k;
 
-export const PROJECT_LIMITS = { titleMin: 5, titleMax: 80, descMin: 20, descMax: 600, commentMax: 500, pageSize: 12, imageChars: 200_000 };
+export const PROJECT_LIMITS = { titleMin: 5, titleMax: 80, descMin: 20, descMax: 1000, commentMax: 500, pageSize: 12, imageChars: 200_000 };
 
 export interface ProjectCard {
   id: string; title: string; excerpt: string; kind: ProjectKind; link: string | null; lang: 'fr' | 'en'; image_rev: string | null;
@@ -44,14 +44,13 @@ export interface AdminProjectComment {
 
 const ERRORS = {
   empty: { fr: 'Ton texte est trop court (titre : 5 caractères minimum, description : 20).', en: 'Your text is too short (title: 5 characters minimum, description: 20).' },
-  too_long: { fr: 'Ton texte est trop long.', en: 'Your text is too long.' },
+  too_long: { fr: 'Ton texte est trop long : 1 000 caractères au maximum pour la description.', en: 'Your text is too long: 1,000 characters maximum for the description.' },
   link: { fr: 'Pas de lien dans ce texte. Mets-le dans la case « Lien de ton projet ».', en: 'No links in this text. Put it in the “Link to your project” box.' },
   personal_info: { fr: "N'écris pas d'e-mail ni de numéro de téléphone : cette page est publique.", en: 'Do not write e-mails or phone numbers: this page is public.' },
   bad_url: { fr: 'Le lien doit commencer par https:// et être complet (ex : https://mon-site.netlify.app).', en: 'The link must start with https:// and be complete (e.g. https://my-site.netlify.app).' },
   bad_image: { fr: "Cette image ne peut pas être utilisée. Essaie une photo JPG ou une capture d'écran.", en: 'This image cannot be used. Try a JPG photo or a screenshot.' },
   bad_kind: { fr: 'Choisis le type de ton projet.', en: 'Choose the type of your project.' },
   need_media: { fr: 'Ajoute une image ou un lien pour montrer ton projet.', en: 'Add an image or a link to show your project.' },
-  too_many_pending: { fr: 'Tu as déjà 3 projets en attente. Patiente un peu, on les regarde.', en: 'You already have 3 projects waiting. Please wait while we review them.' },
   rate_limited: { fr: "Tu as atteint la limite d'aujourd'hui. Reviens demain.", en: "You reached today's limit. Come back tomorrow." },
   own_project: { fr: 'Tu ne peux pas aimer ton propre projet.', en: 'You cannot like your own project.' },
   muted: { fr: "Tu ne peux plus publier ni commenter (décision de l'administrateur).", en: 'You can no longer publish or comment (administrator decision).' },
@@ -103,6 +102,7 @@ export function cleanLink(raw: string): string {
 /** Mêmes règles que la base, pour prévenir l'élève avant l'envoi. */
 export function validateProject(f: ProjectForm): ProjectError | null {
   const text = (s: string, min: number) => validateText(s, min) as ProjectError | null;
+  if (f.description.trim().length > PROJECT_LIMITS.descMax) return 'too_long';
   const bad = text(f.title, PROJECT_LIMITS.titleMin) || text(f.description, PROJECT_LIMITS.descMin);
   if (bad) return bad;
   const link = cleanLink(f.link);
@@ -185,7 +185,7 @@ export async function compressImage(file: File): Promise<string | null> {
 }
 
 // ---- Admin ----
-export const adminProjects = (filter: 'pending' | 'flagged' | 'all') => rows<AdminProject>('project_admin_list', { p_filter: filter });
+export const adminProjects = (filter: 'pending' | 'all') => rows<AdminProject>('project_admin_list', { p_filter: filter });
 export const adminProjectComments = (flagged: boolean) => rows<AdminProjectComment>('project_admin_comments', { p_flagged: flagged });
 export const adminProjectAction = async (id: string, action: 'approve' | 'reject' | 'hide' | 'delete', note = '') => {
   const r = await call<string>('project_admin_action', { p_id: id, p_action: action, p_note: note });

@@ -363,7 +363,7 @@ export const AdminDashboard: React.FC<Props> = ({
         >
           <span>{lang === 'fr' ? 'Projets' : 'Projects'}</span>
           {pendingProjects > 0 && (
-            <span className="px-2 py-0.5 rounded-full bg-[#F5C744] text-[#070D1E] text-[11px] font-bold" aria-label={lang === 'fr' ? `${pendingProjects} à valider` : `${pendingProjects} to review`}>{pendingProjects}</span>
+            <span className="px-2 py-0.5 rounded-full bg-[#F5C744] text-[#070D1E] text-[11px] font-bold" aria-label={lang === 'fr' ? `${pendingProjects} à vérifier` : `${pendingProjects} to check`}>{pendingProjects}</span>
           )}
         </button>
 

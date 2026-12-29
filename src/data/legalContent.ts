@@ -47,7 +47,7 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
             "N'essaie pas de contourner l'accès payant, de perturber le site, d'accéder aux données d'autres personnes ou d'exécuter du code destiné à nuire.",
             "Sois respectueux. Nous pouvons suspendre ou supprimer un compte qui ne respecte pas ces règles.",
             "L'entraide est ouverte aux personnes de 12 ans ou plus (pas aux comptes enfants supervisés). Écris du texte seulement : pas de liens, d'e-mails ni de numéros de téléphone. Les autres membres peuvent signaler un message ; nous pouvons le masquer ou le supprimer et empêcher son auteur d'écrire.",
-            "« Projets des élèves » : tu peux publier ton travail (titre, description, image, lien). La page est visible par tout le monde. Publie seulement ce que tu as créé ou ce que tu as le droit d'utiliser, et demande l'accord des personnes reconnaissables sur une image. Chaque projet est regardé avant sa publication ; nous pouvons le refuser ou le retirer. Les comptes enfants supervisés ne publient pas.",
+            "« Projets des élèves » : tu peux publier ton travail (titre, description, image, lien). La page est visible par tout le monde. Publie seulement ce que tu as créé ou ce que tu as le droit d'utiliser, et demande l'accord des personnes reconnaissables sur une image. Ton projet est publié tout de suite, sans contrôle préalable. Les autres membres peuvent le signaler ; nous pouvons le retirer et empêcher son auteur d'écrire. Les comptes enfants supervisés ne publient pas.",
           ],
         },
         {
@@ -101,7 +101,7 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
             'Do not try to bypass paid access, disrupt the site, access other people\'s data or run code meant to cause harm.',
             'Be respectful. We may suspend or delete an account that breaks these rules.',
             'Community help is open to accounts of people aged 12 or older (not to supervised child accounts). Write text only: no links, e-mails or phone numbers. Other members can report a message, and we may hide or delete it and stop an author from writing.',
-            '“Student projects”: you can publish your work (title, description, image, link). The page is visible to everyone. Only publish what you created or have the right to use, and ask anyone recognisable in an image for permission. Every project is reviewed before publication; we may refuse or remove it. Supervised child accounts cannot publish.',
+            '“Student projects”: you can publish your work (title, description, image, link). The page is visible to everyone. Only publish what you created or have the right to use, and ask anyone recognisable in an image for permission. Your project is published immediately, without prior review. Other members can report it; we may remove it and stop its author from writing. Supervised child accounts cannot publish.',
           ],
         },
         {
