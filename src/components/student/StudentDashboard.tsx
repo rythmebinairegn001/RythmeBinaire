@@ -53,6 +53,8 @@ interface Props {
   /** Ouvre l'espace Famille. Absent pour un compte enfant (il n'a pas de Famille). */
   onOpenFamily?: () => void;
   onOpenCommunity?: () => void;
+  /** Galerie « Projets des élèves ». Absent pour un compte enfant. */
+  onOpenProjects?: () => void;
   /** Ouvre l'espace professeur. Présent seulement pour un compte professeur. */
   onOpenTeacher?: () => void;
   /** Compte enfant supervisé : pas de panneau « Ma classe ». */
@@ -69,6 +71,7 @@ export const StudentDashboard: React.FC<Props> = ({
   onBrowseCatalog,
   onOpenFamily,
   onOpenCommunity,
+  onOpenProjects,
   onOpenTeacher,
   isChildAccount,
 }) => {
@@ -158,6 +161,17 @@ export const StudentDashboard: React.FC<Props> = ({
               className="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-900 text-xs font-semibold transition border border-sky-200"
             >
               <span>{lang === 'fr' ? 'Entraide' : 'Community help'}</span>
+            </button>
+          )}
+
+          {onOpenProjects && (
+            <button
+              id="btn-open-projects"
+              type="button"
+              onClick={onOpenProjects}
+              className="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition border border-amber-200"
+            >
+              <span>{lang === 'fr' ? 'Projets des élèves' : 'Student projects'}</span>
             </button>
           )}
 

@@ -1,5 +1,5 @@
 import { trackInfo, TRACKS } from '../../lib/tracks';
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import './home.css';
 import {
   Code2,
@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import { PreferredLanguage, CourseTrack } from '../../types/database';
 import { ProjectArt, PROJECTS } from './homeProjects';
+
+const HomeProjectsStrip = lazy(() => import('../projects/HomeProjectsStrip').then((m) => ({ default: m.HomeProjectsStrip })));
 import { HeroScene } from './HeroScene';
 import { TryPrompt } from './TryPrompt';
 import { tiltHandlers } from '../ui/tilt';
@@ -345,6 +347,18 @@ export const HomePage: React.FC<Props> = ({
           })}
         </div>
       </section>
+
+      {/* Derniers projets publiés par les élèves (rien tant qu'il n'y en a aucun) */}
+      <Suspense fallback={null}>
+        <HomeProjectsStrip
+          lang={lang}
+          onAll={() => onNavigate('projects')}
+          onOpen={(id) => {
+            window.history.replaceState(null, '', `/?projet=${id}`);
+            onNavigate('projects');
+          }}
+        />
+      </Suspense>
 
       {/* SECTION 2: LES TROIS MODES D'ACCOMPAGNEMENT */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

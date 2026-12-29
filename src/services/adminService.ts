@@ -414,6 +414,8 @@ export async function getStudentsListAdmin(lang: 'fr' | 'en' = 'fr'): Promise<Ad
           for (const [key, lessons] of done.entries()) {
             const [uid, courseId] = key.split('::');
             if (uid !== u.id || listed.has(courseId)) continue;
+            // Cours supprimé depuis : ses anciennes leçons n'ont plus de sens dans la fiche
+            if (index.size > 0 && !index.has(courseId)) continue;
             const total = totalOf(courseId, lessons.size);
             rows.push({
               courseId,

@@ -73,6 +73,7 @@ const StudentLessonPage = lazy(() => import('./components/student/StudentLessonP
 const StudentExercisePage = lazy(() => import('./components/student/StudentExercisePage').then((m) => ({ default: m.StudentExercisePage })));
 const FamilyPage = lazy(() => import('./components/student/FamilyPage').then((m) => ({ default: m.FamilyPage })));
 const CommunityPage = lazy(() => import('./components/community/CommunityPage').then((m) => ({ default: m.CommunityPage })));
+const ProjectsPage = lazy(() => import('./components/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
 const LegalPage = lazy(() => import('./components/public/LegalPage').then((m) => ({ default: m.LegalPage })));
 const PricingPage = lazy(() => import('./components/public/PricingPage').then((m) => ({ default: m.PricingPage })));
 const VerifyCertificatePage = lazy(() => import('./components/public/VerifyCertificatePage').then((m) => ({ default: m.VerifyCertificatePage })));
@@ -101,6 +102,7 @@ type AppView =
   | 'student-exercise'
   | 'family'
   | 'community'
+  | 'projects'
   | 'teacher'
   | 'verify'
   | 'admin-dashboard';
@@ -149,6 +151,9 @@ export default function App() {
     if (verifyCode) return 'verify';
     // Adresse inconnue (ex : /nimporte-quoi) : page 404. Les liens e-mail pointent tous vers la racine « / ».
     if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') return 'notfound';
+    // Projets des élèves : /?projet=<id> (lien partagé) ou /?page=projets
+    const query = new URLSearchParams(window.location.search);
+    if (query.get('projet') || query.get('page') === 'projets') return 'projects';
     // Liens directs vers les pages légales (ex : depuis la case d'inscription) : /?page=terms ou /?page=privacy
     try {
       const page = new URLSearchParams(window.location.search).get('page');
@@ -238,6 +243,15 @@ export default function App() {
       cancelled = true;
     };
   }, [sessionUser?.id, sessionUser?.role]);
+
+  // Se connecter depuis un projet ramène à ce projet ; ailleurs, l'adresse du projet est effacée
+  const backToProjectsRef = useRef(false);
+  useEffect(() => {
+    if (['projects', 'login', 'register', 'forgot'].includes(currentView)) return;
+    backToProjectsRef.current = false;
+    const query = new URLSearchParams(window.location.search);
+    if (query.get('projet') || query.get('page') === 'projets') window.history.replaceState(null, '', '/' + window.location.hash);
+  }, [currentView]);
 
   // L'administrateur n'a pas d'espace élève : on l'envoie directement dans l'administration
   useEffect(() => {
@@ -628,6 +642,19 @@ export default function App() {
 
             {/* 2b. PAGES PUBLIQUES : tarifs, conditions, confidentialité */}
             {currentView === 'pricing' && <PricingPage lang={lang} onNavigate={handleNavigate} />}
+            {currentView === 'projects' && (
+              <ProjectsPage
+                lang={lang}
+                loggedIn={!!sessionUser}
+                member={!!sessionUser && (sessionUser.role === 'admin' || isChildAccount === false)}
+                child={!!sessionUser && isChildAccount === true}
+                onLogin={() => {
+                  backToProjectsRef.current = true;
+                  setCurrentView('login');
+                  window.scrollTo({ top: 0 });
+                }}
+              />
+            )}
             {currentView === 'verify' && <VerifyCertificatePage lang={lang} initialCode={verifyCode} />}
             {currentView === 'terms' && <LegalPage kind="terms" lang={lang} onNavigate={handleNavigate} />}
             {currentView === 'legal' && <LegalPage kind="legal" lang={lang} onNavigate={handleNavigate} />}
@@ -647,7 +674,7 @@ export default function App() {
                       onNavigate={(view) => setCurrentView(view as AppView)}
                       onLoginSuccess={() => {
                         setAuthNotice(null);
-                        setCurrentView('student-dashboard');
+                        setCurrentView(backToProjectsRef.current ? 'projects' : 'student-dashboard');
                       }}
                       notice={
                         authNotice
@@ -708,6 +735,7 @@ export default function App() {
                     onBrowseCatalog={() => handleNavigate('catalog')}
                     onOpenFamily={isChildAccount === false ? () => setCurrentView('family') : undefined}
                     onOpenCommunity={isChildAccount === false ? () => setCurrentView('community') : undefined}
+                    onOpenProjects={isChildAccount === false ? () => handleNavigate('projects') : undefined}
                     onOpenTeacher={isTeacher ? () => setCurrentView('teacher') : undefined}
                     isChildAccount={isChildAccount !== false}
                   />

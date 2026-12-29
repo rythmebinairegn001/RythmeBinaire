@@ -47,6 +47,7 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
             "N'essaie pas de contourner l'accès payant, de perturber le site, d'accéder aux données d'autres personnes ou d'exécuter du code destiné à nuire.",
             "Sois respectueux. Nous pouvons suspendre ou supprimer un compte qui ne respecte pas ces règles.",
             "L'entraide est ouverte aux personnes de 12 ans ou plus (pas aux comptes enfants supervisés). Écris du texte seulement : pas de liens, d'e-mails ni de numéros de téléphone. Les autres membres peuvent signaler un message ; nous pouvons le masquer ou le supprimer et empêcher son auteur d'écrire.",
+            "« Projets des élèves » : tu peux publier ton travail (titre, description, image, lien). La page est visible par tout le monde. Publie seulement ce que tu as créé ou ce que tu as le droit d'utiliser, et demande l'accord des personnes reconnaissables sur une image. Chaque projet est regardé avant sa publication ; nous pouvons le refuser ou le retirer. Les comptes enfants supervisés ne publient pas.",
           ],
         },
         {
@@ -100,6 +101,7 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
             'Do not try to bypass paid access, disrupt the site, access other people\'s data or run code meant to cause harm.',
             'Be respectful. We may suspend or delete an account that breaks these rules.',
             'Community help is open to accounts of people aged 12 or older (not to supervised child accounts). Write text only: no links, e-mails or phone numbers. Other members can report a message, and we may hide or delete it and stop an author from writing.',
+            '“Student projects”: you can publish your work (title, description, image, link). The page is visible to everyone. Only publish what you created or have the right to use, and ask anyone recognisable in an image for permission. Every project is reviewed before publication; we may refuse or remove it. Supervised child accounts cannot publish.',
           ],
         },
         {
@@ -137,6 +139,7 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
           bullets: [
             'Ton compte : adresse e-mail, nom (ou prénom), langue préférée, mot de passe (protégé par notre service d\'authentification, nous ne le voyons pas).',
             'Ton apprentissage : cours suivis, leçons terminées, code que tu soumets dans les exercices, résultats des tests et indices demandés.',
+            "Si tu publies un projet : le titre, la description, l'image et le lien sont publics, avec ton prénom et l'initiale de ton nom. Tes commentaires aussi. Tu peux supprimer ton projet et tes commentaires à tout moment.",
             'Pour un enfant de moins de 12 ans : seulement un prénom, un identifiant de connexion et un mot de passe choisis par l\'adulte. Nous ne demandons ni âge, ni e-mail, ni téléphone pour l\'enfant.',
             'Pour les paiements : nous notons qu\'un paiement a été reçu (montant, période, référence). Nous ne conservons aucun numéro de carte ; le paiement se fait via Mobile Money.',
             "Statistiques de visite anonymes : nous comptons les pages vues et quelques actions (inscription, connexion, début et fin d'un cours) avec un numéro aléatoire stocké dans ton navigateur. Ce numéro n'est lié ni à ton nom, ni à ton e-mail, ni à ton compte, et nous n'utilisons pas ton adresse IP. Tu peux les refuser avec le bouton « Refuser les statistiques » en bas de cette page, ou avec le réglage « Ne pas me suivre » (Do Not Track) de ton navigateur.",
@@ -191,6 +194,7 @@ const DOCS: Record<Kind, Record<Lang, LegalDoc>> = {
           bullets: [
             'Your account: email address, name (or first name), preferred language, password (protected by our authentication service; we cannot see it).',
             'Your learning: courses followed, completed lessons, code you submit in exercises, test results and hints requested.',
+            'If you publish a project: the title, description, image and link are public, with your first name and last initial. So are your comments. You can delete your project and comments at any time.',
             'For a child under 12: only a first name, a login username and a password chosen by the adult. We do not ask for age, email or phone number for the child.',
             'For payments: we record that a payment was received (amount, period, reference). We keep no card numbers; payment is made through Mobile Money.',
             'Anonymous visit statistics: we count page views and a few actions (sign-up, login, starting and finishing a course) using a random number stored in your browser. This number is not linked to your name, e-mail or account, and we do not use your IP address. You can decline them with the "Decline statistics" button at the bottom of this page, or with your browser\'s "Do Not Track" setting.',

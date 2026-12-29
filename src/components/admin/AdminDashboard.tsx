@@ -42,6 +42,8 @@ import { SchoolsManager } from './SchoolsManager';
 import { TeachersManager } from './TeachersManager';
 import { AgeReportsManager } from './AgeReportsManager';
 import { ForumModeration } from './ForumModeration';
+import { ProjectsModeration } from './ProjectsModeration';
+import { adminProjects } from '../../services/projectService';
 import { AdminStats } from './AdminStats';
 import { PathsManager } from './PathsManager';
 import { AdminAccessDenied } from './AdminAccessDenied';
@@ -68,7 +70,8 @@ export const AdminDashboard: React.FC<Props> = ({
   const isAdmin = user?.role === 'admin';
 
   // Navigation tab
-  const [activeTab, setActiveTab] = useState<'courses' | 'students' | 'schools' | 'teachers' | 'age' | 'forum' | 'stats' | 'paths'>('courses');
+  const [activeTab, setActiveTab] = useState<'courses' | 'students' | 'schools' | 'teachers' | 'age' | 'forum' | 'projects' | 'stats' | 'paths'>('courses');
+  const [pendingProjects, setPendingProjects] = useState(0);
 
   // Courses state
   const [courses, setCourses] = useState<PublicCourseItem[]>([]);
@@ -91,6 +94,7 @@ export const AdminDashboard: React.FC<Props> = ({
   useEffect(() => {
     if (isAdmin) {
       loadCourses();
+      void adminProjects('pending').then((r) => { if (r.ok) setPendingProjects(r.data.length); });
     }
   }, [isAdmin]);
 
@@ -345,6 +349,22 @@ export const AdminDashboard: React.FC<Props> = ({
           }`}
         >
           <span>{lang === 'fr' ? 'Entraide' : 'Community'}</span>
+        </button>
+
+        <button
+          type="button"
+          id="tab-admin-projects"
+          onClick={() => setActiveTab('projects')}
+          className={`shrink-0 whitespace-nowrap px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
+            activeTab === 'projects'
+              ? 'rb-tab-on bg-purple-600 text-white shadow-xs'
+              : 'rb-lift bg-[var(--color-card-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] border border-[var(--color-card-border)]'
+          }`}
+        >
+          <span>{lang === 'fr' ? 'Projets' : 'Projects'}</span>
+          {pendingProjects > 0 && (
+            <span className="px-2 py-0.5 rounded-full bg-[#F5C744] text-[#070D1E] text-[11px] font-bold" aria-label={lang === 'fr' ? `${pendingProjects} à valider` : `${pendingProjects} to review`}>{pendingProjects}</span>
+          )}
         </button>
 
         <button
@@ -634,6 +654,7 @@ export const AdminDashboard: React.FC<Props> = ({
       {activeTab === 'teachers' && <TeachersManager lang={lang} />}
       {activeTab === 'age' && <AgeReportsManager lang={lang} />}
       {activeTab === 'forum' && <ForumModeration lang={lang} />}
+      {activeTab === 'projects' && <ProjectsModeration lang={lang} onPending={setPendingProjects} />}
       {activeTab === 'stats' && <AdminStats lang={lang} courses={courses} />}
       {activeTab === 'paths' && <PathsManager lang={lang} courses={courses} />}
 
