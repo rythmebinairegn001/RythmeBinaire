@@ -7,7 +7,7 @@ import type { CourseTrack } from '../../types/database';
  * chaque entrée correspond à un vrai cours / projet final du catalogue.
  * Les illustrations sont de petits SVG (quelques centaines d'octets) : zéro image à télécharger.
  */
-export type ProjectKind = 'chat' | 'cv' | 'poster' | 'model';
+export type ProjectKind = 'chat' | 'cv' | 'poster' | 'site';
 
 export interface HomeProject {
   id: ProjectKind;
@@ -20,6 +20,15 @@ export interface HomeProject {
 }
 
 export const PROJECTS: HomeProject[] = [
+  {
+    id: 'site',
+    courseId: 'a1c7e0d2-5b1e-4c3a-9f60-2d7b8e4f1a01',
+    track: 'ia',
+    titleFr: 'Ton propre site, en ligne',
+    titleEn: 'Your own site, online',
+    descFr: 'L’IA écrit la page, tu la vérifies et tu la publies avec une vraie adresse.',
+    descEn: 'AI writes the page, you check it and publish it with a real address.',
+  },
   {
     id: 'chat',
     courseId: 'f317ede2-29ce-5b3b-8979-559cee8643e6',
@@ -46,15 +55,6 @@ export const PROJECTS: HomeProject[] = [
     titleEn: 'A poster for your business',
     descFr: 'Couleurs, textes et mise en page avec Canva, pour tes statuts et ta boutique.',
     descEn: 'Colours, text and layout with Canva, for your statuses and your shop.',
-  },
-  {
-    id: 'model',
-    courseId: 'd1ff8b6d-93fe-5096-ab03-2b34b6074e71',
-    track: 'ia',
-    titleFr: 'Ta première IA en Python',
-    titleEn: 'Your first AI in Python',
-    descFr: 'Pour aller plus loin : un petit modèle qui apprend à prédire à partir de données.',
-    descEn: 'To go further: a small model that learns to predict from data.',
   },
 ];
 
@@ -107,18 +107,20 @@ export const ProjectArt: React.FC<{ kind: ProjectKind }> = ({ kind }) => {
           <rect x="166" y="128" width="8" height="8" rx="1.5" style={{ ...f('color-bg-card'), stroke: 'var(--color-text-subtle)' }} />
         </g>
       )}
-      {kind === 'model' && (
+      {kind === 'site' && (
         <g>
-          <rect x="30" y="16" width="180" height="108" rx="10" style={{ ...f('color-bg-card'), stroke: 'var(--color-border)' }} strokeWidth="1.5" />
-          <path d="M50 28v80h142" style={s('color-border')} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M58 98L184 36" style={s('color-accent-vert')} strokeWidth="3" strokeLinecap="round" />
-          <circle cx="70" cy="86" r="4.5" style={f('color-accent-blue')} />
-          <circle cx="90" cy="90" r="4.5" style={f('color-accent-blue')} />
-          <circle cx="104" cy="70" r="4.5" style={f('color-accent-blue')} />
-          <circle cx="124" cy="72" r="4.5" style={f('color-accent-blue')} />
-          <circle cx="140" cy="52" r="4.5" style={f('color-accent-blue')} />
-          <circle cx="158" cy="56" r="4.5" style={f('color-accent-blue')} />
-          <circle cx="176" cy="40" r="7" style={f('color-accent-yellow')} />
+          <rect x="36" y="14" width="168" height="112" rx="10" style={{ ...f('color-bg-card'), stroke: 'var(--color-border)' }} strokeWidth="1.5" />
+          <circle cx="50" cy="26" r="3.5" style={f('color-text-subtle')} />
+          <circle cx="61" cy="26" r="3.5" style={f('color-text-subtle')} />
+          <rect x="74" y="21" width="116" height="10" rx="5" style={f('color-bg-card-subtle')} />
+          <rect x="50" y="42" width="72" height="9" rx="3" style={f('color-accent-blue')} />
+          <rect x="50" y="57" width="58" height="4" rx="2" style={f('color-border')} />
+          <rect x="50" y="65" width="64" height="4" rx="2" style={f('color-border')} />
+          <rect x="50" y="78" width="54" height="15" rx="7.5" style={f('color-accent-vert')} />
+          <rect x="134" y="42" width="56" height="51" rx="6" style={f('color-accent-yellow')} />
+          <rect x="50" y="104" width="42" height="12" rx="3" style={f('color-bg-card-subtle')} />
+          <rect x="99" y="104" width="42" height="12" rx="3" style={f('color-bg-card-subtle')} />
+          <rect x="148" y="104" width="42" height="12" rx="3" style={f('color-bg-card-subtle')} />
         </g>
       )}
     </svg>

@@ -3,6 +3,7 @@ import { AlertCircle, ArrowRight, CheckCircle2, Copy, Lock, Phone, User } from '
 import { supabase } from '../../lib/supabase';
 import { trackEvent } from '../../lib/analytics';
 import { COUNTRIES, formatRecoveryCode, normalizePhone, phoneToEmail } from '../../lib/phone';
+import { PasswordInput } from '../ui/PasswordInput';
 import { PreferredLanguage } from '../../types/database';
 import { PHONE_MIN_PASSWORD, recoverWithPhone, signupWithPhone } from '../../services/phoneAccountService';
 
@@ -158,12 +159,12 @@ export const PhoneRegisterForm: React.FC<{ lang: PreferredLanguage; onDone: () =
           {fr ? 'Mot de passe' : 'Password'}
         </label>
         <div className="relative">
-          <input id="phone-register-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} />
+          <PasswordInput id="phone-register-password" lang={lang} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} />
           <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3 pointer-events-none" />
         </div>
       </div>
       <div className="relative">
-        <input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={fr ? 'Confirmer le mot de passe' : 'Confirm password'} aria-label={fr ? 'Confirmer le mot de passe' : 'Confirm password'} className={inputCls} />
+        <PasswordInput lang={lang} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={fr ? 'Confirmer le mot de passe' : 'Confirm password'} aria-label={fr ? 'Confirmer le mot de passe' : 'Confirm password'} className={inputCls} />
         <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3 pointer-events-none" />
       </div>
       <label className="flex items-start gap-2.5 text-xs text-zinc-600 leading-relaxed cursor-pointer">
@@ -232,7 +233,7 @@ export const PhoneRecoverForm: React.FC<{ lang: PreferredLanguage; onDone: () =>
           {fr ? 'Nouveau mot de passe' : 'New password'}
         </label>
         <div className="relative">
-          <input id="phone-recover-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} />
+          <PasswordInput id="phone-recover-password" lang={lang} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} />
           <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3 pointer-events-none" />
         </div>
       </div>

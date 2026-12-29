@@ -1,0 +1,25 @@
+/* « Commence ici » : le premier pas d'un nouvel élève */
+.rb-start {
+  display: grid; gap: 1.5rem; padding: 1.5rem; border-radius: 1.5rem; color: #f4f1e9;
+  background: radial-gradient(80% 130% at 100% 0%, rgba(62, 207, 110, 0.22), transparent 65%), #0b1b2b;
+  border: 1px solid rgba(62, 207, 110, 0.35);
+}
+@media (min-width: 900px) { .rb-start { grid-template-columns: 0.85fr 1.15fr; align-items: center; padding: 2rem; gap: 2rem; } }
+.rb-start h2 { font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 1.65rem; font-weight: 700; line-height: 1.2; }
+.rb-start-head p { margin-top: 0.5rem; font-size: 0.95rem; line-height: 1.55; color: #cbd5e1; }
+.rb-start-head button {
+  display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.25rem; padding: 0.85rem 1.5rem; border-radius: 9999px;
+  font-size: 0.95rem; font-weight: 700; color: #0b1b2b; background: #f5c744; transition: background 0.2s ease;
+}
+.rb-start-head button:hover { background: #ffd866; }
+.rb-start ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.rb-start li { display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem; border-radius: 1rem; background: rgba(255, 255, 255, 0.05); border: 1px solid transparent; }
+.rb-start li.next { border-color: rgba(245, 199, 68, 0.55); }
+.rb-start li button { text-align: left; flex: 1; border-radius: 0.5rem; }
+.rb-start li b { display: block; font-size: 0.95rem; font-weight: 600; line-height: 1.35; }
+.rb-start li button:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.rb-start li button span { display: block; margin-top: 0.15rem; font-size: 0.85rem; color: #cbd5e1; }
+.rb-start-num { flex: none; display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 9999px; font-weight: 700; font-size: 0.9rem; background: rgba(255, 255, 255, 0.12); }
+.rb-start li.next .rb-start-num { background: #f5c744; color: #0b1b2b; }
+.rb-start li.done .rb-start-num { background: #3ecf6e; color: #0b1b2b; }
+.rb-start button:focus-visible { outline: 3px solid #3ecf6e; outline-offset: 3px; }

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Mail, Lock, User, UserPlus, AlertCircle, ArrowRight, CheckCircle2, Globe } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { trackEvent } from '../../lib/analytics';
+import { PasswordInput } from '../ui/PasswordInput';
 import { PreferredLanguage } from '../../types/database';
 import { getTranslation } from '../../lib/i18n';
 import { MethodToggle, PhoneRegisterForm } from './PhoneAuth';
@@ -481,9 +482,9 @@ export const RegisterForm: React.FC<Props> = ({ lang, onNavigate, onRegisterSucc
               {t.auth.passwordLabel}
             </label>
             <div className="relative">
-              <input
+              <PasswordInput
                 id="register-password-input"
-                type="password"
+                lang={lang}
                 required
                 autoComplete="new-password"
                 value={password}
@@ -504,9 +505,9 @@ export const RegisterForm: React.FC<Props> = ({ lang, onNavigate, onRegisterSucc
               {t.auth.passwordConfirmLabel}
             </label>
             <div className="relative">
-              <input
+              <PasswordInput
                 id="register-password-confirm-input"
-                type="password"
+                lang={lang}
                 required
                 autoComplete="new-password"
                 value={passwordConfirm}

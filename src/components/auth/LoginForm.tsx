@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mail, Lock, LogIn, AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { trackEvent } from '../../lib/analytics';
+import { PasswordInput } from '../ui/PasswordInput';
 import { PreferredLanguage } from '../../types/database';
 import { getTranslation } from '../../lib/i18n';
 import { loginIdentifierToEmail } from '../../services/familyService';
@@ -191,9 +192,9 @@ export const LoginForm: React.FC<Props> = ({ lang, onNavigate, onLoginSuccess, o
               </button>
             </div>
             <div className="relative">
-              <input
+              <PasswordInput
                 id="login-password-input"
-                type="password"
+                lang={lang}
                 autoComplete="current-password"
                 required
                 value={password}

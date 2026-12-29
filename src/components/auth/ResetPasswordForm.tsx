@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, KeyRound, AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { PasswordInput } from '../ui/PasswordInput';
 import { PreferredLanguage } from '../../types/database';
 import { getTranslation } from '../../lib/i18n';
 
@@ -100,9 +101,9 @@ export const ResetPasswordForm: React.FC<Props> = ({ lang, onSuccess }) => {
               {t.auth.passwordLabel}
             </label>
             <div className="relative">
-              <input
+              <PasswordInput
                 id="reset-password-input"
-                type="password"
+                lang={lang}
                 required
                 autoComplete="new-password"
                 value={password}
@@ -122,9 +123,9 @@ export const ResetPasswordForm: React.FC<Props> = ({ lang, onSuccess }) => {
               {t.auth.passwordConfirmLabel}
             </label>
             <div className="relative">
-              <input
+              <PasswordInput
                 id="reset-password-confirm-input"
-                type="password"
+                lang={lang}
                 required
                 autoComplete="new-password"
                 value={passwordConfirm}

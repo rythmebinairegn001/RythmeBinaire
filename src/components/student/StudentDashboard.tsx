@@ -38,6 +38,7 @@ import { NotificationsPanel } from './NotificationsPanel';
 import { OfflinePanel } from './OfflinePanel';
 import { AccountPanel } from './AccountPanel';
 import { MansaraAiCard } from './MansaraAiCard';
+import { StartHere, shouldShowStart } from './StartHere';
 import { StudentSidebar, SidebarItem } from './StudentSidebar';
 import { tiltHandlers } from '../ui/tilt';
 
@@ -93,6 +94,9 @@ export const StudentDashboard: React.FC<Props> = ({
   );
 
   const fr = lang === 'fr';
+  // Nouvel élève : on le guide vers son premier atelier d'IA (les comptes enfants gardent l'accueil habituel)
+  const completedIds = enrollmentsProgress.flatMap((e) => e.completedLessonIds);
+  const showStart = !isChildAccount && shouldShowStart(completedIds);
   const sideItems: SidebarItem[] = [
     { id: 'sec-overview', label: fr ? 'Accueil' : 'Home', icon: LayoutDashboard },
     { id: 'sec-courses', label: fr ? 'Mes cours' : 'My courses', icon: BookOpen },
@@ -129,7 +133,9 @@ export const StudentDashboard: React.FC<Props> = ({
             </h1>
 
             <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
-              {t.student.dashboardSubtitle}
+              {showStart && completedIds.length === 0
+                ? fr ? 'Bienvenue ! Voici par où commencer.' : 'Welcome! Here is where to start.'
+                : t.student.dashboardSubtitle}
             </p>
           </div>
 
@@ -173,7 +179,7 @@ export const StudentDashboard: React.FC<Props> = ({
                 {totalEnrolled}
               </span>
               <span className="text-[11px] text-slate-500 font-medium">
-                Cours inscrits
+                {fr ? 'Mes cours' : 'My courses'}
               </span>
             </div>
 
@@ -183,7 +189,7 @@ export const StudentDashboard: React.FC<Props> = ({
                 <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
               </span>
               <span className="text-[11px] text-slate-500 font-medium">
-                Progression moy.
+                {fr ? 'Progression' : 'Progress'}
               </span>
             </div>
 
@@ -192,12 +198,15 @@ export const StudentDashboard: React.FC<Props> = ({
                 {totalCompletedLessons}
               </span>
               <span className="text-[11px] text-slate-500 font-medium">
-                Leçons validées
+                {fr ? 'Leçons finies' : 'Lessons done'}
               </span>
             </div>
           </div>
         </div>
       </div>
+
+      {/* 1. Nouvel élève : premier pas avec l'IA */}
+      {showStart && <StartHere lang={lang} completedLessonIds={completedIds} onOpenLesson={onContinueCourse} />}
 
       {/* 1a. Notifications (cachées s'il n'y en a pas) */}
       <NotificationsPanel userId={user.id} lang={lang} hasEmail={!isChildAccount} />
@@ -344,7 +353,7 @@ export const StudentDashboard: React.FC<Props> = ({
                       onClick={() => onOpenCourse(course.id)}
                       className="text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
                     >
-                      Voir le programme
+                      {fr ? 'Voir le programme' : 'See the programme'}
                     </button>
 
                     {/* Bouton "Continuer" qui amène directement à la prochaine leçon non terminée */}
