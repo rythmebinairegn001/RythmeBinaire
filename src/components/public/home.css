@@ -134,6 +134,42 @@ html.dark .rb-cta-arrow { background: #0b1b2b; color: #3ecf6e; }
 }
 .rb-proj-art svg { display: block; width: 100%; height: auto; }
 
+/* Scène du haut : demande à l'IA et points vérifiés */
+.rb-ask { padding: 16px 20px 14px; font-family: Inter, system-ui, sans-serif; }
+.rb-ask b { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 600; color: #94a3b8; }
+.rb-ask p { margin: 0; font-size: 15px; line-height: 1.6; color: #f1f5f9; }
+.rb-checks {
+  list-style: none; margin: 0; padding: 14px 20px 46px; display: grid; gap: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07); background: rgba(0, 0, 0, 0.22);
+  font-family: Inter, system-ui, sans-serif; font-size: 13px;
+}
+.rb-checks li { display: flex; align-items: center; gap: 9px; }
+.rb-checks .ok { color: #cbd5e1; }
+.rb-checks .ok svg { color: #3ecf6e; }
+.rb-checks .ko { color: #fde68a; }
+.rb-checks .ko svg { color: #f5c744; }
+
+/* Étiquette « Intelligence artificielle » lisible en mode sombre */
+html.dark .bg-fuchsia-50 { background: rgba(232, 121, 249, 0.14) !important; border-color: rgba(232, 121, 249, 0.35) !important; color: #f5d0fe !important; }
+
+/* Domaine principal : l'IA, en grand */
+.rb-lead {
+  display: grid; gap: 1.75rem; padding: 1.75rem; border-radius: 1.5rem; color: #f4f1e9;
+  background: radial-gradient(70% 120% at 100% 0%, rgba(62, 207, 110, 0.22), transparent 65%), #0b1b2b;
+  border: 1px solid rgba(62, 207, 110, 0.28);
+}
+@media (min-width: 768px) { .rb-lead { grid-template-columns: 1.1fr 0.9fr; align-items: center; padding: 2.5rem; } }
+.rb-lead ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+.rb-lead li { display: flex; gap: 0.7rem; align-items: flex-start; font-size: 0.95rem; line-height: 1.45; }
+.rb-lead li svg { flex: none; margin-top: 0.15rem; color: #3ecf6e; }
+.rb-lead-tag { display: inline-block; padding: 0.3rem 0.8rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; color: #0b1b2b; background: #f5c744; }
+.rb-lead-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1.4rem; border-radius: 9999px;
+  font-size: 0.9rem; font-weight: 700; color: #0b1b2b; background: #f4f1e9; transition: background 0.2s ease;
+}
+.rb-lead-btn:hover { background: #fff; }
+.rb-lead-btn:focus-visible { outline: 3px solid #3ecf6e; outline-offset: 3px; }
+
 @media (prefers-reduced-motion: reduce) {
   .rb-dot::after { animation: none; opacity: 0; }
   .rb-cta, .rb-cta-arrow, .rb-proj { transition: none; }

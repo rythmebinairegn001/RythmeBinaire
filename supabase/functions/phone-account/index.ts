@@ -168,13 +168,14 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       if ((await deps.countAttempts('signup', ipKey, hourAgo)) >= SIGNUPS_PER_HOUR) return json(429, { error: m.tooMany, code: 'too_many' }, origin);
       if ((await deps.countAttempts('signup', allKey, hourAgo)) >= SIGNUPS_PER_HOUR_TOTAL) return json(429, { error: m.tooMany, code: 'too_many' }, origin);
       await deps.addAttempt('signup', ipKey);
-      await deps.addAttempt('signup', allKey);
 
       const created = await deps.createAuthUser({ email, password, fullName, lang });
       if ('error' in created) {
         if (created.error === 'taken') return json(409, { error: m.taken, code: 'phone_taken' }, origin);
         return json(500, { error: m.server, code: 'server' }, origin);
       }
+      // Le plafond global ne compte que les comptes vraiment créés : des numéros déjà pris ne peuvent pas l'épuiser.
+      await deps.addAttempt('signup', allKey);
       const code = generateCode(deps.randomByte);
       try {
         await deps.saveCodeHash(created.id, await deps.codeHash(created.id, cleanCode(code)));

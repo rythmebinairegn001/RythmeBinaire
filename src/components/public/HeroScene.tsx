@@ -1,9 +1,9 @@
 import React from 'react';
-import { CheckCircle2, Lightbulb } from 'lucide-react';
+import { Check, CheckCircle2, Lightbulb, X } from 'lucide-react';
 import { PreferredLanguage } from '../../types/database';
 
 /**
- * Scène 3D du haut de l'accueil : une fenêtre d'éditeur avec le tuteur IA qui donne un indice.
+ * Scène 3D du haut de l'accueil : un atelier où l'élève écrit une demande à l'IA et reçoit une correction.
  * 100 % HTML/CSS (aucune image, aucune bibliothèque 3D) : quelques Ko seulement.
  * En mode effets « lite », la scène reste affichée mais à plat, sans mouvement.
  */
@@ -26,41 +26,46 @@ export const HeroScene: React.FC<{ lang: PreferredLanguage }> = ({ lang }) => {
   return (
     <div className="rb-scene" onPointerMove={onMove} onPointerLeave={onLeave} aria-hidden="true">
       <div className="rb-stage">
-        {/* Fenêtre d'éditeur */}
+        {/* Atelier : la demande de l'élève, puis les points vérifiés */}
         <div className="rb-win">
           <div className="rb-win-bar">
             <span style={{ background: '#ff5f57' }} />
             <span style={{ background: '#febc2e' }} />
             <span style={{ background: '#28c840' }} />
-            <em>score.py</em>
+            <em>{fr ? 'Atelier : écrire à un client' : 'Workshop: writing to a customer'}</em>
           </div>
-          <pre className="rb-code">
-            <span className="ln">1</span><span className="k">score</span> <span className="o">=</span> <span className="n">0</span>{'\n'}
-            <span className="ln">2</span><span className="k2">for</span> i <span className="k2">in</span> <span className="f">range</span>(<span className="n">3</span>):{'\n'}
-            <span className="ln">3</span>{'    '}<span className="k">score</span> <span className="o">=</span> <span className="k">score</span> <span className="o">+</span> i{'\n'}
-            <span className="ln err">4</span><span className="errline"><span className="f">print</span>(<span className="s">"Score :"</span>, <span className="wavy">scor</span>)</span>
-          </pre>
-          <div className="rb-win-out">
-            <span>▶</span> NameError: name 'scor' is not defined
+          <div className="rb-ask">
+            <b>{fr ? 'Ta demande à l’IA' : 'Your request to the AI'}</b>
+            <p>
+              {fr
+                ? '« Écris un message WhatsApp poli à une cliente. Sa robe est prête, elle peut passer avant 18 h. »'
+                : '“Write a polite WhatsApp message to a customer. Her dress is ready, she can come before 6 pm.”'}
+            </p>
           </div>
+          <ul className="rb-checks">
+            <li className="ok"><Check className="w-3.5 h-3.5" />{fr ? 'À qui tu écris' : 'Who you are writing to'}</li>
+            <li className="ok"><Check className="w-3.5 h-3.5" />{fr ? 'Ce que tu veux dire' : 'What you want to say'}</li>
+            <li className="ok"><Check className="w-3.5 h-3.5" />{fr ? 'Le ton' : 'The tone'}</li>
+            <li className="ko"><X className="w-3.5 h-3.5" />{fr ? 'La longueur du message' : 'The length of the message'}</li>
+          </ul>
         </div>
 
-        {/* Bulle du tuteur IA */}
+        {/* Conseil de Mansara */}
         <div className="rb-float rb-float-a">
           <div className="rb-bubble">
             <Lightbulb className="w-4 h-4" />
             <div>
-              <b>{fr ? 'Indice 1 sur 4' : 'Hint 1 of 4'}</b>
-              <span>{fr ? 'Il y a une erreur vers la ligne 4. Regarde le nom de la variable.' : 'There is an error around line 4. Look at the variable name.'}</span>
+              <b>{fr ? 'Conseil de Mansara' : 'Mansara’s tip'}</b>
+              <span>{fr ? 'Presque ! Dis-lui aussi combien de lignes tu veux.' : 'Almost! Also say how many lines you want.'}</span>
             </div>
           </div>
         </div>
 
-        {/* Pastille de réussite */}
+        {/* Pastille de progression */}
         <div className="rb-float rb-float-b">
           <div className="rb-badge3d">
             <CheckCircle2 className="w-4 h-4" />
-            <span>{fr ? 'Exercice réussi' : 'Exercise passed'}</span>
+            <span>{fr ? '3 points sur 4' : '3 out of 4'}</span>
           </div>
         </div>
       </div>

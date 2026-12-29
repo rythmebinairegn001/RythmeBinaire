@@ -7,7 +7,7 @@ import type { CourseTrack } from '../../types/database';
  * chaque entrée correspond à un vrai cours / projet final du catalogue.
  * Les illustrations sont de petits SVG (quelques centaines d'octets) : zéro image à télécharger.
  */
-export type ProjectKind = 'web' | 'python' | 'scratch' | 'sheet';
+export type ProjectKind = 'chat' | 'cv' | 'poster' | 'model';
 
 export interface HomeProject {
   id: ProjectKind;
@@ -21,40 +21,40 @@ export interface HomeProject {
 
 export const PROJECTS: HomeProject[] = [
   {
-    id: 'web',
-    courseId: 'course-web-03',
-    track: 'coder',
-    titleFr: 'Ta première page web',
-    titleEn: 'Your first web page',
-    descFr: 'Écris du HTML et du CSS, vois ta page prendre forme à chaque ligne.',
-    descEn: 'Write HTML and CSS and watch your page take shape line by line.',
+    id: 'chat',
+    courseId: 'f317ede2-29ce-5b3b-8979-559cee8643e6',
+    track: 'ia',
+    titleFr: 'Des messages clients prêts à envoyer',
+    titleEn: 'Customer messages ready to send',
+    descFr: 'Annonces, réponses et relances WhatsApp écrites avec l’IA, puis vérifiées par toi.',
+    descEn: 'WhatsApp ads, replies and follow-ups written with AI, then checked by you.',
   },
   {
-    id: 'python',
-    courseId: 'course-python-02',
-    track: 'coder',
-    titleFr: 'Ton premier script Python',
-    titleEn: 'Your first Python script',
-    descFr: 'Des variables aux fonctions : un petit programme qui répond vraiment.',
-    descEn: 'From variables to functions: a small program that actually answers.',
+    id: 'cv',
+    courseId: 'f317ede2-29ce-5b3b-8979-559cee8643e6',
+    track: 'ia',
+    titleFr: 'Un CV et une lettre qui te ressemblent',
+    titleEn: 'A CV and letter that sound like you',
+    descFr: 'L’IA t’aide à bien présenter ton parcours, sans rien inventer.',
+    descEn: 'AI helps you present your experience well, without making anything up.',
   },
   {
-    id: 'scratch',
-    courseId: 'course-scratch-01',
-    track: 'coder',
-    titleFr: 'Un mini-jeu d’arcade',
-    titleEn: 'An arcade mini-game',
-    descFr: 'Avec Scratch, on apprend à penser comme un programmeur en s’amusant.',
-    descEn: 'With Scratch, learn to think like a programmer while having fun.',
+    id: 'poster',
+    courseId: '78c710eb-c9fb-57d9-853a-21a5c817f6a3',
+    track: 'bureautique',
+    titleFr: 'Une affiche pour ton activité',
+    titleEn: 'A poster for your business',
+    descFr: 'Couleurs, textes et mise en page avec Canva, pour tes statuts et ta boutique.',
+    descEn: 'Colours, text and layout with Canva, for your statuses and your shop.',
   },
   {
-    id: 'sheet',
-    courseId: 'course-office-05',
-    track: 'culture_numerique',
-    titleFr: 'Un CV et un tableau de calcul',
-    titleEn: 'A CV and a spreadsheet',
-    descFr: 'Documents propres, formules automatiques et graphiques clairs.',
-    descEn: 'Clean documents, automatic formulas and clear charts.',
+    id: 'model',
+    courseId: 'd1ff8b6d-93fe-5096-ab03-2b34b6074e71',
+    track: 'ia',
+    titleFr: 'Ta première IA en Python',
+    titleEn: 'Your first AI in Python',
+    descFr: 'Pour aller plus loin : un petit modèle qui apprend à prédire à partir de données.',
+    descEn: 'To go further: a small model that learns to predict from data.',
   },
 ];
 
@@ -65,59 +65,60 @@ const s = (name: string): React.CSSProperties => ({ stroke: `var(--${name})`, fi
 export const ProjectArt: React.FC<{ kind: ProjectKind }> = ({ kind }) => {
   return (
     <svg viewBox="0 0 240 140" role="presentation" focusable="false">
-      {kind === 'web' && (
+      {kind === 'chat' && (
         <g>
-          <rect x="30" y="18" width="180" height="104" rx="10" style={{ ...f('color-bg-card'), stroke: 'var(--color-border)' }} strokeWidth="1.5" />
-          <path d="M30 40h180" style={s('color-border')} strokeWidth="1.5" />
-          <circle cx="44" cy="29" r="3" style={f('color-text-subtle')} />
-          <circle cx="55" cy="29" r="3" style={f('color-text-subtle')} />
-          <circle cx="66" cy="29" r="3" style={f('color-text-subtle')} />
-          <rect x="46" y="54" width="92" height="12" rx="4" style={f('color-accent-blue')} />
-          <rect x="46" y="76" width="140" height="6" rx="3" style={f('color-border')} />
-          <rect x="46" y="88" width="118" height="6" rx="3" style={f('color-border')} />
-          <rect x="46" y="102" width="52" height="12" rx="6" style={f('color-accent-vert')} />
+          <rect x="58" y="14" width="124" height="112" rx="12" style={{ ...f('color-bg-card'), stroke: 'var(--color-border)' }} strokeWidth="1.5" />
+          <rect x="70" y="28" width="66" height="24" rx="8" style={f('color-bg-card-subtle')} />
+          <rect x="78" y="35" width="48" height="4" rx="2" style={f('color-text-subtle')} />
+          <rect x="78" y="42" width="32" height="4" rx="2" style={f('color-text-subtle')} />
+          <rect x="96" y="60" width="74" height="32" rx="8" style={f('color-accent-vert')} />
+          <rect x="104" y="68" width="56" height="4" rx="2" fill="#fff" opacity="0.9" />
+          <rect x="104" y="75" width="46" height="4" rx="2" fill="#fff" opacity="0.9" />
+          <rect x="104" y="82" width="28" height="4" rx="2" fill="#fff" opacity="0.9" />
+          <rect x="70" y="102" width="100" height="13" rx="6.5" style={f('color-bg-card-subtle')} />
+          <path d="M194 26l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" style={f('color-accent-yellow')} />
         </g>
       )}
-      {kind === 'python' && (
+      {kind === 'cv' && (
         <g>
-          <rect x="30" y="18" width="180" height="104" rx="10" style={{ ...f('color-bg-card'), stroke: 'var(--color-border)' }} strokeWidth="1.5" />
-          <rect x="46" y="32" width="40" height="7" rx="3.5" style={f('color-accent-blue')} />
-          <rect x="92" y="32" width="64" height="7" rx="3.5" style={f('color-border')} />
-          <rect x="58" y="46" width="30" height="7" rx="3.5" style={f('color-accent-yellow')} />
-          <rect x="94" y="46" width="84" height="7" rx="3.5" style={f('color-border')} />
-          <rect x="58" y="60" width="58" height="7" rx="3.5" style={f('color-accent-vert')} />
-          <rect x="122" y="60" width="40" height="7" rx="3.5" style={f('color-border')} />
-          <rect x="46" y="74" width="46" height="7" rx="3.5" style={f('color-accent-blue')} />
-          <rect x="46" y="94" width="148" height="20" rx="6" style={f('color-bg-card-subtle')} />
-          <rect x="54" y="101" width="8" height="6" rx="2" style={f('color-accent-vert')} />
-          <rect x="68" y="101" width="70" height="6" rx="3" style={f('color-text-subtle')} />
+          <rect x="72" y="12" width="96" height="116" rx="8" style={{ ...f('color-bg-card'), stroke: 'var(--color-border)' }} strokeWidth="1.5" />
+          <circle cx="92" cy="34" r="10" style={f('color-accent-blue')} />
+          <rect x="108" y="27" width="48" height="6" rx="3" style={f('color-text-subtle')} />
+          <rect x="108" y="37" width="32" height="5" rx="2.5" style={f('color-border')} />
+          <rect x="82" y="56" width="30" height="5" rx="2.5" style={f('color-accent-vert')} />
+          <rect x="82" y="66" width="76" height="4" rx="2" style={f('color-border')} />
+          <rect x="82" y="74" width="66" height="4" rx="2" style={f('color-border')} />
+          <rect x="82" y="88" width="30" height="5" rx="2.5" style={f('color-accent-vert')} />
+          <rect x="82" y="98" width="76" height="4" rx="2" style={f('color-border')} />
+          <rect x="82" y="106" width="54" height="4" rx="2" style={f('color-border')} />
+          <path d="M184 72l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" style={f('color-accent-yellow')} />
         </g>
       )}
-      {kind === 'scratch' && (
+      {kind === 'poster' && (
         <g>
-          <rect x="22" y="22" width="84" height="96" rx="10" style={{ ...f('color-bg-card'), stroke: 'var(--color-border)' }} strokeWidth="1.5" />
-          <rect x="32" y="34" width="64" height="18" rx="6" style={f('color-accent-yellow')} />
-          <rect x="40" y="58" width="64" height="18" rx="6" style={f('color-accent-blue')} />
-          <rect x="40" y="82" width="52" height="18" rx="6" style={f('color-accent-vert')} />
-          <rect x="116" y="22" width="102" height="96" rx="10" style={{ ...f('color-bg-card'), stroke: 'var(--color-border)' }} strokeWidth="1.5" />
-          <circle cx="146" cy="88" r="12" style={f('color-accent-yellow')} />
-          <rect x="178" y="48" width="22" height="22" rx="5" style={f('color-accent-blue')} />
-          <path d="M126 108h82" style={s('color-border')} strokeWidth="2" strokeLinecap="round" />
+          <rect x="74" y="12" width="92" height="116" rx="8" style={f('color-accent-blue')} />
+          <circle cx="146" cy="38" r="26" style={f('color-accent-yellow')} />
+          <rect x="84" y="66" width="60" height="11" rx="3" fill="#fff" />
+          <rect x="84" y="82" width="40" height="11" rx="3" fill="#fff" />
+          <rect x="84" y="104" width="46" height="14" rx="7" style={f('color-accent-vert')} />
+          <rect x="66" y="4" width="8" height="8" rx="1.5" style={{ ...f('color-bg-card'), stroke: 'var(--color-text-subtle)' }} />
+          <rect x="166" y="4" width="8" height="8" rx="1.5" style={{ ...f('color-bg-card'), stroke: 'var(--color-text-subtle)' }} />
+          <rect x="66" y="128" width="8" height="8" rx="1.5" style={{ ...f('color-bg-card'), stroke: 'var(--color-text-subtle)' }} />
+          <rect x="166" y="128" width="8" height="8" rx="1.5" style={{ ...f('color-bg-card'), stroke: 'var(--color-text-subtle)' }} />
         </g>
       )}
-      {kind === 'sheet' && (
+      {kind === 'model' && (
         <g>
-          <rect x="28" y="18" width="184" height="104" rx="10" style={{ ...f('color-bg-card'), stroke: 'var(--color-border)' }} strokeWidth="1.5" />
-          <rect x="28" y="18" width="184" height="22" rx="10" style={f('color-accent-vert-bg')} />
-          <path d="M28 62h184M28 84h184M28 106h184M82 40v82M136 40v82" style={s('color-border')} strokeWidth="1" />
-          <rect x="146" y="92" width="10" height="24" rx="2" style={f('color-accent-vert')} />
-          <rect x="162" y="78" width="10" height="38" rx="2" style={f('color-accent-blue')} />
-          <rect x="178" y="68" width="10" height="48" rx="2" style={f('color-accent-vert')} />
-          <rect x="38" y="48" width="30" height="6" rx="3" style={f('color-text-subtle')} />
-          <rect x="94" y="48" width="28" height="6" rx="3" style={f('color-text-subtle')} />
-          <rect x="38" y="70" width="24" height="6" rx="3" style={f('color-border')} />
-          <rect x="94" y="70" width="34" height="6" rx="3" style={f('color-border')} />
-          <rect x="38" y="92" width="30" height="6" rx="3" style={f('color-border')} />
+          <rect x="30" y="16" width="180" height="108" rx="10" style={{ ...f('color-bg-card'), stroke: 'var(--color-border)' }} strokeWidth="1.5" />
+          <path d="M50 28v80h142" style={s('color-border')} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M58 98L184 36" style={s('color-accent-vert')} strokeWidth="3" strokeLinecap="round" />
+          <circle cx="70" cy="86" r="4.5" style={f('color-accent-blue')} />
+          <circle cx="90" cy="90" r="4.5" style={f('color-accent-blue')} />
+          <circle cx="104" cy="70" r="4.5" style={f('color-accent-blue')} />
+          <circle cx="124" cy="72" r="4.5" style={f('color-accent-blue')} />
+          <circle cx="140" cy="52" r="4.5" style={f('color-accent-blue')} />
+          <circle cx="158" cy="56" r="4.5" style={f('color-accent-blue')} />
+          <circle cx="176" cy="40" r="7" style={f('color-accent-yellow')} />
         </g>
       )}
     </svg>

@@ -7,7 +7,9 @@
  *      global = plafond de dépense), de façon atomique en base (ai_reserve) ; rendue si l'IA échoue (ai_release),
  *   3. décide du niveau d'indice côté serveur (1 → 4), l'élève ne peut pas « sauter » de niveau,
  *   4. appelle l'API Claude avec la clé secrète (jamais visible dans le navigateur),
- *   5. enregistre l'indice dans `ai_hint_requests` (c'est ce qui compte le quota).
+ *   5. le niveau est RÉSERVÉ dans `ai_hint_requests` avant l'appel à l'IA (une seule ligne par élève, exercice et
+ *      niveau : index ai_hint_requests_one_per_level), puis complété avec l'indice. Des demandes envoyées en même
+ *      temps ne peuvent donc pas sauter de niveau.
  *
  * Sans clé ANTHROPIC_API_KEY : la fonction marche quand même pour les niveaux 1 et 2 en
  * renvoyant les indices écrits par l'enseignant (gratuit). Niveaux 3-4 : « tuteur pas activé ».
@@ -44,14 +46,19 @@ export interface Deps {
   getChildLink(userId: string): Promise<{ ai_allowed: boolean; suspended: boolean } | null>;
   /** Lu avec les droits de l'ÉLÈVE (son jeton) : un exercice verrouillé ou non publié est alors introuvable (404). */
   getExercise(exerciseId: string, userToken: string): Promise<ExerciseData | null>;
-  /** Nombre d'indices : aujourd'hui (cet élève), ce mois-ci (tous les élèves), cet exercice (cet élève). */
-  exerciseCount(userId: string, exerciseId: string): Promise<number>;
+  /** Dernier niveau d'indice reçu par cet élève sur cet exercice (0 = aucun), et demande encore en cours ? */
+  exerciseState(userId: string, exerciseId: string): Promise<{ level: number; pending: boolean }>;
   /** Réserve atomiquement une place dans les limites (aujourd'hui, ce mois pour l'élève, ce mois pour tous). */
   reserve(userId: string): Promise<Reservation>;
   /** Rend une réservation quand aucun indice n'a pu être donné. */
   release(reservationId: string): Promise<void>;
   callModel(system: string, user: string): Promise<string>;
-  record(row: { user_id: string; exercise_id: string; hint_level: number; request_context: string; response_text: string }): Promise<void>;
+  /** Réserve un niveau. null = déjà réservé par une demande simultanée. Renvoie l'identifiant de la ligne. */
+  claimLevel(row: { user_id: string; exercise_id: string; hint_level: number; request_context: string }): Promise<string | null>;
+  /** Complète la ligne réservée avec l'indice donné. */
+  finishClaim(claimId: string, responseText: string): Promise<void>;
+  /** Annule le niveau réservé quand aucun indice n'a pu être donné. */
+  dropClaim(claimId: string): Promise<void>;
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -69,6 +76,8 @@ const MSG = {
     noMore: 'Tu as déjà reçu tous les indices de cet exercice. Relis-les et essaie encore, tu y es presque !',
     disabled: "Le tuteur IA n'est pas encore activé sur la plateforme. Relis les indices précédents et la consigne.",
     ai: 'Le tuteur est momentanément indisponible. Réessaie dans une minute — ton indice ne compte pas dans ta limite.',
+    aiEmpty: "Le tuteur n'a pas réussi à formuler un indice cette fois. Relis ton code, puis réessaie.",
+    busy: 'Ton indice est déjà en préparation. Attends quelques secondes.',
     server: 'Erreur du serveur. Réessaie dans un instant.',
     noHintAuthored: "Pas d'indice disponible pour cet exercice sans le tuteur IA.",
   },
@@ -84,6 +93,8 @@ const MSG = {
     noMore: "You've already received every hint for this exercise. Re-read them and try again, you're close!",
     disabled: 'The AI tutor is not enabled on the platform yet. Re-read the previous hints and the instructions.',
     ai: "The tutor is temporarily unavailable. Try again in a minute — this hint doesn't count against your limit.",
+    aiEmpty: "The tutor couldn't put a hint into words this time. Re-read your code, then try again.",
+    busy: 'Your hint is already being prepared. Wait a few seconds.',
     server: 'Server error. Please try again in a moment.',
     noHintAuthored: 'No hint available for this exercise without the AI tutor.',
   },
@@ -204,8 +215,9 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     if (!exercise) return json(404, { error: m.notFound, code: 'not_found' }, origin);
 
     // 3. Limites (le serveur est la seule source de vérité : le navigateur peut mentir)
-    const done = await deps.exerciseCount(user.id, exerciseId);
-    if (done >= MAX_LEVEL) return json(409, { error: m.noMore, code: 'no_more_hints' }, origin);
+    const state = await deps.exerciseState(user.id, exerciseId);
+    if (state.pending) return json(409, { error: m.busy, code: 'busy' }, origin);
+    if (state.level >= MAX_LEVEL) return json(409, { error: m.noMore, code: 'no_more_hints' }, origin);
     // Réservation atomique AVANT l'appel à l'IA : des demandes simultanées ne dépassent pas la limite.
     const res = await deps.reserve(user.id);
     if (!res.ok) {
@@ -216,7 +228,21 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     const giveBack = () => deps.release(res.id).catch(() => undefined);
 
     // 4. Niveau décidé par le serveur
-    const level = done + 1;
+    const level = state.level + 1;
+    let claim: string | null;
+    try {
+      claim = await deps.claimLevel({ user_id: user.id, exercise_id: exerciseId, hint_level: level, request_context: code });
+    } catch (e) {
+      await giveBack();
+      throw e;
+    }
+    if (!claim) {
+      // Une demande envoyée en même temps a déjà pris ce niveau : aucun appel à l'IA, rien n'est compté.
+      await giveBack();
+      return json(409, { error: m.busy, code: 'busy' }, origin);
+    }
+    const claimId = claim;
+    const dropClaim = () => deps.dropClaim(claimId).catch(() => undefined);
     const tr = exercise.translations[lang] || exercise.translations.fr || exercise.translations.en || {};
 
     let text: string;
@@ -224,6 +250,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       // Mode gratuit sans IA : indices écrits par l'enseignant, niveaux 1 et 2 seulement.
       const authored = level === 1 ? tr.hint_level_1 : level === 2 ? tr.hint_level_2 : null;
       if (!authored) {
+        await dropClaim();
         await giveBack();
         return json(503, { error: level <= 2 ? m.noHintAuthored : m.disabled, code: 'tutor_disabled' }, origin);
       }
@@ -234,23 +261,19 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
         text = sanitizeHint(await deps.callModel(system, userPrompt), level);
       } catch {
         // L'IA a échoué : on rend la réservation, l'indice ne compte pas.
+        await dropClaim();
         await giveBack();
         return json(502, { error: m.ai, code: 'ai_unavailable' }, origin);
       }
       if (!text) {
-        await giveBack();
-        return json(502, { error: m.ai, code: 'ai_unavailable' }, origin);
+        // L'IA a répondu (appel payé) mais rien d'utilisable : le niveau est rendu, pas la demande du jour.
+        await dropClaim();
+        return json(502, { error: m.aiEmpty, code: 'ai_empty' }, origin);
       }
     }
 
     // 5. On enregistre AVANT de répondre : pas d'enregistrement = pas d'indice.
-    await deps.record({
-      user_id: user.id,
-      exercise_id: exerciseId,
-      hint_level: level,
-      request_context: code,
-      response_text: text,
-    });
+    await deps.finishClaim(claimId, text);
 
     return json(
       200,
@@ -294,14 +317,6 @@ export function makeDeps(): Deps {
 
   async function rest(path: string, init: RequestInit = {}): Promise<Response> {
     return fetch(`${url}/rest/v1/${path}`, { ...init, headers: { ...dbHeaders, ...(init.headers || {}) } });
-  }
-  async function count(query: string): Promise<number> {
-    const r = await rest(`ai_hint_requests?select=id&${query}`, {
-      headers: { Prefer: 'count=exact', 'Range-Unit': 'items', Range: '0-0' },
-    });
-    if (!r.ok) throw new Error('count failed');
-    const total = (r.headers.get('content-range') || '').split('/')[1];
-    return Number(total) || 0;
   }
 
   return {
@@ -353,8 +368,16 @@ export function makeDeps(): Deps {
         .map((t: any) => ({ input: t.input, expected_output: t.expected_output }));
       return { id: row.id, language: row.language, translations, visibleTests };
     },
-    async exerciseCount(userId, exerciseId) {
-      return count(`user_id=eq.${userId}&exercise_id=eq.${exerciseId}`);
+    async exerciseState(userId, exerciseId) {
+      const mine = `ai_hint_requests?user_id=eq.${userId}&exercise_id=eq.${exerciseId}`;
+      // Demande interrompue (panne) : sa réservation est oubliée après 2 minutes.
+      const old = new Date(Date.now() - 120_000).toISOString();
+      const d = await rest(`${mine}&response_text=is.null&created_at=lt.${encodeURIComponent(old)}`, { method: 'DELETE' });
+      if (!d.ok) throw new Error('cleanup failed');
+      const r = await rest(`${mine}&select=hint_level,response_text`);
+      if (!r.ok) throw new Error('state failed');
+      const rows = (await r.json()) as { hint_level: number; response_text: string | null }[];
+      return { level: Math.max(0, ...rows.map((x) => x.hint_level)), pending: rows.some((x) => x.response_text === null) };
     },
     async reserve(userId) {
       const r = await rest('rpc/ai_reserve', {
@@ -429,13 +452,28 @@ export function makeDeps(): Deps {
       }
       throw lastError;
     },
-    async record(row) {
-      const r = await rest('ai_hint_requests', {
+    async claimLevel(row) {
+      const r = await rest('ai_hint_requests?select=id', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
         body: JSON.stringify(row),
       });
+      if (r.status === 409) return null;
+      if (!r.ok) throw new Error('claim failed');
+      const rows = (await r.json()) as { id: string }[];
+      if (!rows[0]?.id) throw new Error('claim failed');
+      return rows[0].id;
+    },
+    async finishClaim(claimId, responseText) {
+      const r = await rest(`ai_hint_requests?id=eq.${claimId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ response_text: responseText }),
+      });
       if (!r.ok) throw new Error('record failed');
+    },
+    async dropClaim(claimId) {
+      await rest(`ai_hint_requests?id=eq.${claimId}`, { method: 'DELETE' });
     },
   };
 }

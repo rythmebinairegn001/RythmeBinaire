@@ -151,15 +151,19 @@ export function makeDeps(): Deps {
       }
       const runners: Record<string, () => Promise<string>> = { gemini: viaGemini, groq: viaGroq, anthropic: viaAnthropic };
       let lastError: unknown = new Error('no provider');
+      let unusable = '';
       for (const name of order) {
         try {
           const text = await runners[name]();
-          if (text && text.trim() && text.includes('{')) return text;
+          if (text && text.includes('{')) return text;
+          if (text && text.trim()) unusable = text; // a répondu, mais pas au bon format
         } catch (e) {
           console.error(`[prompt-coach] ${name} a échoué:`, String((e as Error)?.message || e));
           lastError = e;
         }
       }
+      // Un cerveau a répondu (appel payé) : ce n'est pas une panne, la demande reste comptée.
+      if (unusable) return unusable;
       throw lastError;
     },
     async record(row) {

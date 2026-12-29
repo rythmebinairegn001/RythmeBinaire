@@ -82,6 +82,7 @@ const MSG = {
     daily: "Tu as utilisé toutes tes corrections pour aujourd'hui. Reviens demain !",
     monthly: "Mansara est en pause jusqu'au mois prochain pour les ateliers.",
     userMonthly: 'Tu as utilisé toutes tes corrections du mois. Reviens le mois prochain !',
+    aiEmpty: "Mansara n'a pas réussi à corriger cette demande. Reformule-la un peu, puis réessaie.",
     ai: "Mansara est momentanément indisponible. Réessaie dans une minute — cette tentative ne compte pas.",
     server: 'Erreur du serveur. Réessaie dans un instant.',
     fallbackOk: 'Bravo, ta demande contient tout ce qu’il faut ! Compare-la avec l’exemple ci-dessous.',
@@ -97,6 +98,7 @@ const MSG = {
     daily: "You've used all your checks for today. Come back tomorrow!",
     monthly: 'Mansara is paused for workshops until next month.',
     userMonthly: "You've used all your checks for this month. Come back next month!",
+    aiEmpty: "Mansara couldn't grade this request this time. Rephrase it a little, then try again.",
     ai: "Mansara is temporarily unavailable. Try again in a minute — this attempt doesn't count.",
     server: 'Server error. Please try again in a moment.',
     fallbackOk: 'Well done, your request has everything it needs! Compare it with the example below.',
@@ -272,15 +274,21 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     if (viaAi) {
       const { system, user: userPrompt } = buildPrompts(lang, task, prompt, level);
       let parsed: ReturnType<typeof parseModelReply> = null;
+      let reply: string;
       try {
-        parsed = parseModelReply(await deps.callModel(system, userPrompt), task);
+        reply = await deps.callModel(system, userPrompt);
       } catch {
-        parsed = null;
-      }
-      if (!parsed) {
+        // L'IA n'a pas répondu : la réservation est rendue, la demande ne compte pas.
         await deps.release(res.id).catch(() => undefined);
         return json(502, { error: m.ai, code: 'ai_unavailable' }, origin);
       }
+      try {
+        parsed = parseModelReply(reply, task);
+      } catch {
+        parsed = null;
+      }
+      // L'IA a répondu (appel payé) mais la réponse est inutilisable : la demande du jour reste comptée.
+      if (!parsed) return json(502, { error: m.aiEmpty, code: 'ai_empty' }, origin);
       results = parsed.criteria;
       feedback = parsed.feedback;
     } else {

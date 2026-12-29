@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import './home.css';
 import {
   Code2,
-  Globe2,
+  FileSpreadsheet,
   Sparkles,
   Bot,
   GraduationCap,
@@ -41,8 +41,11 @@ export const HomePage: React.FC<Props> = ({
   // Filtre des formations phares (« Tout » ou un parcours présent dans la liste)
   const [trackFilter, setTrackFilter] = useState<'all' | CourseTrack>('all');
   const availableTracks = TRACKS.filter((tr) => featuredCourses.some((c) => c.track === tr.id));
+  // L'IA d'abord (et le niveau débutant avant les autres) ; l'ordre d'origine est gardé pour le reste
+  const rank = (c: PublicCourseItem) => (c.track === 'ia' ? 0 : 2) + (c.level === 'debutant' ? 0 : 1);
   const shownCourses = featuredCourses
     .filter((c) => trackFilter === 'all' || c.track === trackFilter)
+    .sort((a, b) => rank(a) - rank(b))
     .slice(0, 3);
 
   const openProject = (courseId: string, track: CourseTrack) => {
@@ -148,7 +151,7 @@ export const HomePage: React.FC<Props> = ({
         </div>
       </section>
 
-      {/* SECTION 1: LES DEUX PARCOURS */}
+      {/* SECTION 1: L'IA EN PREMIER, PUIS LES AUTRES DOMAINES */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-12 space-y-2.5">
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
@@ -157,6 +160,27 @@ export const HomePage: React.FC<Props> = ({
           <p className="text-sm text-slate-600">
             {t.home.tracksSubtitle}
           </p>
+        </div>
+
+        {/* DOMAINE PRINCIPAL : IA */}
+        <div id="card-track-ia" className="rb-lead mb-8">
+          <div className="space-y-4">
+            <span className="rb-lead-tag">{t.home.trackIaBadge}</span>
+            <h3 className="font-display text-2xl sm:text-3xl font-bold">{t.home.trackIaTitle}</h3>
+            <p className="text-sm sm:text-base leading-relaxed" style={{ color: '#cbd5e1' }}>{t.home.trackIaDesc}</p>
+            <button type="button" id="btn-goto-track-ia" onClick={() => onNavigate('catalog', 'ia')} className="rb-lead-btn">
+              <span>{t.home.trackIaCta}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+          <ul>
+            {t.home.trackIaPoints.map((point) => (
+              <li key={point}>
+                <CheckCircle2 className="w-5 h-5" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -208,7 +232,7 @@ export const HomePage: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* TRACK 2: CULTURE NUMÉRIQUE */}
+          {/* TRACK 2: BUREAUTIQUE ET DESIGN */}
           <div
             id="card-track-culture"
             {...tiltHandlers}
@@ -217,7 +241,7 @@ export const HomePage: React.FC<Props> = ({
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-100">
-                  <Globe2 className="w-6 h-6" />
+                  <FileSpreadsheet className="w-6 h-6" />
                 </div>
                 <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
                   {t.home.trackCultureBadge}
@@ -247,7 +271,7 @@ export const HomePage: React.FC<Props> = ({
               <button
                 type="button"
                 id="btn-goto-track-culture"
-                onClick={() => onNavigate('catalog', 'culture_numerique')}
+                onClick={() => onNavigate('catalog', 'bureautique')}
                 className="w-full py-3.5 px-5 rounded-2xl bg-emerald-50 hover:bg-emerald-100/80 text-emerald-900 font-semibold text-xs transition flex items-center justify-center gap-2 border border-emerald-200/80"
               >
                 <span>{t.home.trackCultureCta}</span>
@@ -262,7 +286,7 @@ export const HomePage: React.FC<Props> = ({
       <section id="home-projects" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-10 space-y-2.5">
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            {fr ? 'Ce que tu vas construire' : "What you'll build"}
+            {fr ? 'Ce que tu vas créer' : "What you'll create"}
           </h2>
           <p className="text-sm text-slate-600">
             {fr
@@ -344,7 +368,7 @@ export const HomePage: React.FC<Props> = ({
 
             <div className="pt-6 mt-6 border-t border-slate-100 text-xs font-semibold text-emerald-700 flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4" />
-              <span>Inclus avec tous les cours</span>
+              <span>{fr ? 'Inclus dans les exercices de code' : 'Included in coding exercises'}</span>
             </div>
           </div>
 
@@ -374,7 +398,7 @@ export const HomePage: React.FC<Props> = ({
             </div>
 
             <div className="pt-6 mt-6 border-t border-slate-100 text-xs text-slate-600 font-medium">
-              Prochainement disponible
+              {fr ? 'Bientôt disponible' : 'Coming soon'}
             </div>
           </div>
 
@@ -404,7 +428,7 @@ export const HomePage: React.FC<Props> = ({
             </div>
 
             <div className="pt-6 mt-6 border-t border-slate-100 text-xs text-slate-600 font-medium">
-              Prochainement disponible
+              {fr ? 'Bientôt disponible' : 'Coming soon'}
             </div>
           </div>
         </div>
@@ -415,10 +439,10 @@ export const HomePage: React.FC<Props> = ({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div className="space-y-1">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
-              Formations phares
+              {fr ? 'Pour commencer' : 'Where to start'}
             </span>
             <h2 className="font-display text-2xl font-bold text-slate-900">
-              Commencez votre apprentissage
+              {fr ? 'Choisis ton premier cours' : 'Pick your first course'}
             </h2>
           </div>
 
@@ -427,7 +451,7 @@ export const HomePage: React.FC<Props> = ({
             onClick={() => onNavigate('catalog')}
             className="text-xs font-semibold text-slate-900 hover:text-blue-700 flex items-center gap-1 transition"
           >
-            <span>Voir tout le catalogue ({featuredCourses.length})</span>
+            <span>{fr ? 'Voir tout le catalogue' : 'See the full catalog'} ({featuredCourses.length})</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -484,7 +508,7 @@ export const HomePage: React.FC<Props> = ({
 
                 <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
                   <span>{course.modules.length} modules</span>
-                  <span className="font-semibold text-slate-900">Voir détails →</span>
+                  <span className="font-semibold text-slate-900">{fr ? 'Voir le cours' : 'See the course'} →</span>
                 </div>
               </div>
             );
@@ -502,7 +526,7 @@ export const HomePage: React.FC<Props> = ({
             </div>
 
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Prêt à développer vos compétences au rythme de l'Afrique ?
+              {fr ? 'Prêt à faire de l’IA ton meilleur outil ?' : 'Ready to make AI your best tool?'}
             </h2>
 
             <p className="text-sm text-slate-300 leading-relaxed">
@@ -514,7 +538,7 @@ export const HomePage: React.FC<Props> = ({
                 type="button"
                 id="btn-pilot-register-cta"
                 onClick={() => onNavigate('register')}
-                className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white text-slate-950 font-bold text-xs hover:bg-slate-100 transition shadow-md"
+                className="rb-lead-btn"
               >
                 {t.home.pilotCardCta}
               </button>
