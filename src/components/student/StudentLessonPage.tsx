@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import {
   ArrowLeft,
   ChevronLeft,
@@ -60,6 +61,9 @@ export const StudentLessonPage: React.FC<Props> = ({
   const allCourseLessons = getCourseLessonsList(course.id);
   const currentIndex = allCourseLessons.findIndex((l) => l.id === lesson.id);
 
+  // Numéro du module : son rang dans le cours (l'identifiant de la base n'est pas un numéro)
+  const moduleNumber = [...new Set(allCourseLessons.map((l) => l.moduleId))].indexOf(lesson.moduleId) + 1;
+
   const prevLesson = currentIndex > 0 ? allCourseLessons[currentIndex - 1] : null;
   const nextLesson =
     currentIndex >= 0 && currentIndex < allCourseLessons.length - 1
@@ -110,7 +114,7 @@ export const StudentLessonPage: React.FC<Props> = ({
           )}
           {/* Lesson counter badge */}
           <span className="whitespace-nowrap text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-[var(--color-card-bg)] border border-[var(--color-card-border)] text-[var(--color-text-muted)]">
-            Leçon {currentIndex + 1} / {allCourseLessons.length}
+            {lang === 'en' ? 'Lesson' : 'Leçon'} {currentIndex + 1} / {allCourseLessons.length}
           </span>
         </div>
       </div>
@@ -134,7 +138,7 @@ export const StudentLessonPage: React.FC<Props> = ({
         >
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/10 text-[var(--color-accent-blue)] border border-blue-500/20">
-              Module {lesson.moduleId.split('-').pop()} • Leçon {lesson.position}
+              {moduleNumber > 0 && `Module ${moduleNumber} • `}{lang === 'en' ? 'Lesson' : 'Leçon'} {lesson.position}
             </span>
 
             {isCompleted && (
@@ -153,7 +157,8 @@ export const StudentLessonPage: React.FC<Props> = ({
         {/* Lesson Formatted Markdown Content */}
         <div className="p-6 sm:p-10 space-y-6">
           <div className="markdown-content text-[var(--color-text-main)] leading-relaxed text-sm sm:text-base space-y-4">
-            <Markdown>{translation.content}</Markdown>
+            {/* remark-gfm : sans lui, les tableaux et les cases à cocher des leçons s'affichent en texte brut */}
+            <Markdown remarkPlugins={[remarkGfm]}>{translation.content}</Markdown>
           </div>
 
           {/* If lesson has code exercise, prompt action */}

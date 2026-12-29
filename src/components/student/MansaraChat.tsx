@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { Sparkles, X, Send } from 'lucide-react';
 import { PreferredLanguage } from '../../types/database';
 import { ASSISTANT_MAX_CHARS, AssistantContext, AssistantTurn, askAssistant } from '../../services/assistantService';
@@ -109,8 +110,8 @@ export const MansaraChatDialog: React.FC<{
               {m.role === 'user' ? (
                 <div className="px-3 py-2 rounded-2xl text-sm break-words whitespace-pre-wrap bg-emerald-50 border border-emerald-200 text-slate-900">{m.content}</div>
               ) : (
-                <div className="px-3 py-2 rounded-2xl text-sm break-words bg-slate-100 border border-slate-200 text-slate-900 space-y-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_pre]:p-2 [&_pre]:rounded-lg [&_pre]:bg-[#0f172a] [&_pre]:text-[#e2e8f0] [&_pre_code]:text-[#e2e8f0] [&_pre_code]:bg-transparent [&_code]:text-[13px]">
-                  <Markdown>{m.content}</Markdown>
+                <div className="px-3 py-2 rounded-2xl text-sm break-words bg-slate-100 border border-slate-200 text-slate-900 space-y-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_pre]:p-2 [&_pre]:rounded-lg [&_pre]:bg-[#0f172a] [&_pre]:text-[#e2e8f0] [&_pre_code]:text-[#e2e8f0] [&_pre_code]:bg-transparent [&_code]:text-[13px] [&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_th]:border [&_td]:border-slate-300 [&_th]:border-slate-300 [&_td]:px-2 [&_th]:px-2 [&_td]:py-1 [&_th]:py-1">
+                  <Markdown remarkPlugins={[remarkGfm]}>{m.content}</Markdown>
                 </div>
               )}
             </div>

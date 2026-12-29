@@ -362,6 +362,14 @@ html.dark .markdown-content blockquote {
   margin-bottom: 1.5rem;
   font-size: 0.875rem;
 }
+/* Tableau trop large pour un téléphone : il défile seul, la page ne bouge pas */
+@media (max-width: 640px) {
+  .markdown-content table { display: block; overflow-x: auto; }
+  .markdown-content th, .markdown-content td { min-width: 8.5rem; }
+}
+/* Listes à cocher */
+.markdown-content ul.contains-task-list { list-style: none; padding-left: 0.25rem; }
+.markdown-content .task-list-item input { margin-right: 0.55rem; accent-color: #10b981; }
 
 .markdown-content th,
 .markdown-content td {
