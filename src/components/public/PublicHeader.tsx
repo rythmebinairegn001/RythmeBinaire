@@ -186,6 +186,7 @@ export const PublicHeader: React.FC<Props> = ({
                 {n.label}
               </button>
             ))}
+            {user?.role !== 'admin' && (
             <button
               id="nav-link-student-space"
               type="button"
@@ -197,6 +198,7 @@ export const PublicHeader: React.FC<Props> = ({
               <span>{t.nav.mySpace}</span>
               {user?.role === 'eleve' && <span className="w-1.5 h-1.5 rounded-full bg-[#BEF264]" />}
             </button>
+            )}
 
             {user?.role === 'admin' && (
               <button
@@ -298,6 +300,7 @@ export const PublicHeader: React.FC<Props> = ({
                 {n.label}
               </button>
             ))}
+            {user?.role !== 'admin' && (
             <button
               id="m-nav-link-student-space"
               type="button"
@@ -309,6 +312,7 @@ export const PublicHeader: React.FC<Props> = ({
             >
               {t.nav.mySpace}
             </button>
+            )}
             {user?.role === 'admin' && (
               <button
                 id="m-nav-link-admin-space"

@@ -6,7 +6,7 @@ import { TeacherEntry, addTeacherByEmail, listTeachers, removeTeacher } from '..
 /** Admin : désigner les professeurs (un compte existant + le droit « professeur »). */
 export const TeachersManager: React.FC<{ lang: PreferredLanguage }> = ({ lang }) => {
   const fr = lang === 'fr';
-  const [teachers, setTeachers] = useState<TeacherEntry[]>([]);
+  const [teachers, setTeachers] = useState<TeacherEntry[] | null>(null);
   const [email, setEmail] = useState('');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -75,8 +75,9 @@ export const TeachersManager: React.FC<{ lang: PreferredLanguage }> = ({ lang })
       {message && <div role="status" className={`rounded-2xl border px-4 py-3 text-sm ${message.kind === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-800'}`}>{message.text}</div>}
       {!loadError && (
         <ul className="space-y-2">
-          {teachers.length === 0 && <li className="text-sm text-slate-500">{fr ? 'Aucun professeur pour le moment.' : 'No teachers yet.'}</li>}
-          {teachers.map((t) => (
+          {teachers === null && <li className="text-sm text-slate-500">{fr ? 'Chargement…' : 'Loading…'}</li>}
+          {teachers?.length === 0 && <li className="text-sm text-slate-500">{fr ? 'Aucun professeur pour le moment.' : 'No teachers yet.'}</li>}
+          {teachers?.map((t) => (
             <li key={t.user_id} className="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
               <div>
                 <div className="font-semibold text-sm text-slate-900">{t.full_name || t.email}</div>

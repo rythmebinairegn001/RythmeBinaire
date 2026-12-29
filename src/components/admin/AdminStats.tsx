@@ -1,13 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { PreferredLanguage } from '../../types/database';
-import { AdminStats as Stats, courseLabel, loadAdminStats } from '../../services/statsService';
+import { PublicCourseItem } from '../../data/coursesData';
+import { AdminStats as Stats, courseLabel as fallbackLabel, loadAdminStats } from '../../services/statsService';
 import { formatGnf } from '../../services/schoolService';
 import { AudienceResult, completionRate, loadAudience } from '../../services/analyticsService';
 import { tilt3DHandlers } from '../../hooks/useTilt3D';
 
 interface Props {
   lang: PreferredLanguage;
+  courses: PublicCourseItem[];
 }
+
+/** Titre du cours lu dans le catalogue chargé par l'administration, jamais l'identifiant technique. */
+const labelFrom = (courses: PublicCourseItem[], lang: PreferredLanguage) => (id: string): string => {
+  const tr = courses.find((c) => c.id === id)?.translations;
+  const title = tr?.[lang]?.title || tr?.fr.title;
+  if (title) return title;
+  if (courses.length === 0) return '…'; // catalogue pas encore chargé
+  const known = fallbackLabel(id, lang);
+  return known !== id ? known : lang === 'fr' ? 'Cours supprimé' : 'Deleted course';
+};
 
 const Tile: React.FC<{ label: string; value: string | number; hint?: string }> = ({ label, value, hint }) => (
   <div className="rb-tilt rounded-2xl bg-white border border-slate-200 p-4 shadow-sm hover:shadow-md" {...tilt3DHandlers(6)}>
@@ -18,7 +30,8 @@ const Tile: React.FC<{ label: string; value: string | number; hint?: string }> =
 );
 
 /** Tableau de bord chiffré de l'administrateur (lecture seule). */
-export const AdminStats: React.FC<Props> = ({ lang }) => {
+export const AdminStats: React.FC<Props> = ({ lang, courses }) => {
+  const courseLabel = labelFrom(courses, lang);
   const fr = lang === 'fr';
   const [stats, setStats] = useState<Stats | null>(null);
   const [audience, setAudience] = useState<AudienceResult | null>(null);
@@ -41,7 +54,7 @@ export const AdminStats: React.FC<Props> = ({ lang }) => {
 
   return (
     <div id="admin-stats" className="space-y-8">
-      <AudienceSection lang={lang} result={audience} />
+      <AudienceSection lang={lang} result={audience} courseLabel={courseLabel} />
       <section className="space-y-3">
         <h2 className="font-display text-lg font-bold text-slate-900">{fr ? 'Élèves' : 'Students'}</h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -81,7 +94,7 @@ export const AdminStats: React.FC<Props> = ({ lang }) => {
             <ol className="space-y-1 text-sm text-slate-700">
               {stats.topCourses.map((c) => (
                 <li key={c.courseId} className="flex justify-between gap-3">
-                  <span className="truncate">{courseLabel(c.courseId, lang)}</span>
+                  <span className="truncate">{courseLabel(c.courseId)}</span>
                   <strong>{c.count}</strong>
                 </li>
               ))}
@@ -141,7 +154,7 @@ const Split: React.FC<{ title: string; data: Record<string, number>; label?: (k:
 };
 
 /** Audience du site : visiteurs anonymes, pages vues, inscriptions, cours (données de la base, admin seulement). */
-export const AudienceSection: React.FC<{ lang: PreferredLanguage; result: AudienceResult | null }> = ({ lang, result }) => {
+export const AudienceSection: React.FC<{ lang: PreferredLanguage; result: AudienceResult | null; courseLabel: (id: string) => string }> = ({ lang, result, courseLabel }) => {
   const fr = lang === 'fr';
   if (!result) return null;
   if (result.status !== 'ok') {
@@ -213,7 +226,7 @@ export const AudienceSection: React.FC<{ lang: PreferredLanguage; result: Audien
             <tbody>
               {a.courses.map((c) => (
                 <tr key={c.course_id} className="border-t border-slate-100">
-                  <td className="py-1 pr-3 truncate max-w-[16rem]">{courseLabel(c.course_id, lang)}</td>
+                  <td className="py-1 pr-3 truncate max-w-[16rem]">{courseLabel(c.course_id)}</td>
                   <td className="py-1 text-right">{c.enrolled}</td>
                   <td className="py-1 text-right">{c.starts}</td>
                   <td className="py-1 text-right">{c.completed}</td>

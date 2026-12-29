@@ -239,6 +239,13 @@ export default function App() {
     };
   }, [sessionUser?.id, sessionUser?.role]);
 
+  // L'administrateur n'a pas d'espace élève : on l'envoie directement dans l'administration
+  useEffect(() => {
+    if (sessionUser?.role === 'admin' && (currentView === 'student-dashboard' || currentView === 'dashboard')) {
+      setCurrentView('admin-dashboard');
+    }
+  }, [sessionUser?.role, currentView]);
+
   // Savoir si ce compte est professeur
   useEffect(() => {
     if (!sessionUser || sessionUser.role !== 'eleve') {
@@ -704,6 +711,10 @@ export default function App() {
                     onOpenTeacher={isTeacher ? () => setCurrentView('teacher') : undefined}
                     isChildAccount={isChildAccount !== false}
                   />
+                ) : sessionUser?.role === 'admin' || (!sessionUser && userEmail) ? (
+                  <p role="status" className="p-12 text-center text-sm text-[var(--color-text-muted)]">
+                    {lang === 'fr' ? 'Ouverture de ton espace…' : 'Opening your space…'}
+                  </p>
                 ) : (
                   <StudentAccessDenied
                     user={sessionUser}

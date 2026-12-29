@@ -1,4 +1,4 @@
-import { TRACKS, trackInfo } from '../../lib/tracks';
+import { TRACKS, trackInfo, levelLabel } from '../../lib/tracks';
 import type { CourseTrack } from '../../types/database';
 import React, { useState, useEffect } from 'react';
 import {
@@ -211,7 +211,7 @@ export const AdminDashboard: React.FC<Props> = ({
   };
 
   return (
-    <div id="admin-dashboard-container" className="rb-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div id="admin-dashboard-container" className="rb-enter w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Top Banner */}
       <div
         className="rb-tilt rb-hero-banner bg-[var(--color-card-bg)] rounded-3xl border border-[var(--color-card-border)] p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6"
@@ -221,7 +221,7 @@ export const AdminDashboard: React.FC<Props> = ({
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 text-xs font-bold">
             <Shield className="w-3.5 h-3.5" />
-            <span>PORTAIL ADMINISTRATEUR RYTHMEBINAIRE</span>
+            <span>{lang === 'fr' ? 'PORTAIL ADMINISTRATEUR' : 'ADMINISTRATOR PORTAL'}</span>
           </div>
 
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text-main)] flex items-center gap-3">
@@ -241,21 +241,21 @@ export const AdminDashboard: React.FC<Props> = ({
             <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">
               {publishedCount}
             </span>
-            <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">Publiés</p>
+            <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">{lang === 'fr' ? 'Publiés' : 'Published'}</p>
           </div>
 
           <div className="rb-stat3d p-3.5 rounded-2xl bg-[var(--color-bg-app)] border border-[var(--color-card-border)] text-center">
             <span className="text-xl font-bold text-slate-700 dark:text-slate-300 font-mono">
               {draftCount}
             </span>
-            <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">Brouillons</p>
+            <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">{lang === 'fr' ? 'Brouillons' : 'Drafts'}</p>
           </div>
 
           <div className="rb-stat3d p-3.5 rounded-2xl bg-[var(--color-bg-app)] border border-[var(--color-card-border)] text-center">
             <span className="text-xl font-bold text-amber-600 dark:text-amber-400 font-mono">
               {missingEnCount}
             </span>
-            <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">Sans EN</p>
+            <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">{lang === 'fr' ? 'Sans anglais' : 'No English'}</p>
           </div>
         </div>
       </div>
@@ -441,7 +441,7 @@ export const AdminDashboard: React.FC<Props> = ({
           {isSupabaseConfigured() && courses.length > 0 && (
             <div className="flex flex-wrap items-center gap-3">
               <label className="cursor-pointer px-3 py-2 rounded-xl border border-purple-500/30 text-purple-600 dark:text-purple-400 text-xs font-bold hover:bg-purple-500/10">
-                {importing ? 'Import en cours…' : 'Importer des fichiers de cours (.json)'}
+                {importing ? (lang === 'fr' ? 'Import en cours…' : 'Importing…') : lang === 'fr' ? 'Importer des fichiers de cours (.json)' : 'Import course files (.json)'}
                 <input
                   type="file"
                   accept=".json,application/json"
@@ -455,7 +455,7 @@ export const AdminDashboard: React.FC<Props> = ({
                 />
               </label>
               <span className="text-[11px] text-[var(--color-text-muted)]">
-                Ajoute de nouvelles leçons sans toucher à celles qui existent déjà.
+                {lang === 'fr' ? 'Ajoute de nouvelles leçons sans toucher à celles qui existent déjà.' : 'Adds new lessons without changing existing ones.'}
               </span>
             </div>
           )}
@@ -475,7 +475,7 @@ export const AdminDashboard: React.FC<Props> = ({
           {loading ? (
             <div className="p-12 text-center text-xs text-[var(--color-text-muted)] flex items-center justify-center gap-2">
               <span className="w-4 h-4 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
-              <span>Chargement du catalogue...</span>
+              <span>{lang === 'fr' ? 'Chargement du catalogue…' : 'Loading the catalogue…'}</span>
             </div>
           ) : filteredCourses.length === 0 ? (
             <div className="p-12 rounded-3xl bg-[var(--color-card-bg)] border border-[var(--color-card-border)] text-center space-y-3">
@@ -527,12 +527,12 @@ export const AdminDashboard: React.FC<Props> = ({
 
                         {/* Track Badge */}
                         <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                          {trackInfo(course.track).fr}
+                          {trackInfo(course.track)[lang]}
                         </span>
 
                         {/* Level */}
                         <span className="text-[10px] font-medium text-[var(--color-text-muted)] capitalize">
-                          {course.level}
+                          {levelLabel(course.level, lang)}
                         </span>
 
                         {/* English missing or complete badge */}
@@ -634,7 +634,7 @@ export const AdminDashboard: React.FC<Props> = ({
       {activeTab === 'teachers' && <TeachersManager lang={lang} />}
       {activeTab === 'age' && <AgeReportsManager lang={lang} />}
       {activeTab === 'forum' && <ForumModeration lang={lang} />}
-      {activeTab === 'stats' && <AdminStats lang={lang} />}
+      {activeTab === 'stats' && <AdminStats lang={lang} courses={courses} />}
       {activeTab === 'paths' && <PathsManager lang={lang} courses={courses} />}
 
       {/* COURSE EDIT / CREATE MODAL */}

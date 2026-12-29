@@ -11,7 +11,7 @@ const btnCls = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs fo
 /** Admin : créer des parcours (suites de cours dans l'ordre) et les publier. */
 export const PathsManager: React.FC<{ lang: PreferredLanguage; courses: PublicCourseItem[] }> = ({ lang, courses }) => {
   const fr = lang === 'fr';
-  const [paths, setPaths] = useState<LearningPath[]>([]);
+  const [paths, setPaths] = useState<LearningPath[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [formFor, setFormFor] = useState<string | 'new' | null>(null);
   const [form, setForm] = useState<LearningPathInput>(EMPTY);
@@ -64,7 +64,7 @@ export const PathsManager: React.FC<{ lang: PreferredLanguage; courses: PublicCo
           <h2 className="font-display text-xl font-bold text-slate-900">{fr ? 'Parcours guidés' : 'Guided paths'}</h2>
           <p className="text-xs text-slate-600">{fr ? 'Une suite de cours avec un certificat à la fin.' : 'A series of courses with a certificate at the end.'}</p>
         </div>
-        <button type="button" className={btnCls} onClick={() => { setForm({ ...EMPTY, position: paths.length }); setFormFor('new'); setMsg(null); }}>
+        <button type="button" className={btnCls} onClick={() => { setForm({ ...EMPTY, position: paths?.length ?? 0 }); setFormFor('new'); setMsg(null); }}>
           <Plus className="w-3.5 h-3.5" /> {fr ? 'Nouveau parcours' : 'New path'}
         </button>
       </div>
@@ -123,7 +123,7 @@ export const PathsManager: React.FC<{ lang: PreferredLanguage; courses: PublicCo
       )}
 
       <ul className="space-y-2">
-        {paths.map((p) => (
+        {paths?.map((p) => (
           <li key={p.id} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-sm font-bold text-slate-900">
@@ -150,7 +150,8 @@ export const PathsManager: React.FC<{ lang: PreferredLanguage; courses: PublicCo
             </div>
           </li>
         ))}
-        {!paths.length && !loadError && <li className="text-xs text-slate-500">{fr ? 'Aucun parcours pour le moment.' : 'No paths yet.'}</li>}
+        {paths === null && !loadError && <li className="text-xs text-slate-500">{fr ? 'Chargement…' : 'Loading…'}</li>}
+        {paths?.length === 0 && !loadError && <li className="text-xs text-slate-500">{fr ? 'Aucun parcours pour le moment.' : 'No paths yet.'}</li>}
       </ul>
     </section>
   );

@@ -40,13 +40,13 @@ export const StudentsList: React.FC<Props> = ({ lang }) => {
 
   useEffect(() => {
     loadStudents();
-  }, []);
+  }, [lang]);
 
   const loadStudents = async () => {
     setLoading(true);
     try {
       const [data, access, g] = await Promise.all([
-        getStudentsListAdmin(),
+        getStudentsListAdmin(lang),
         loadAccessSettings(),
         listGrantsAdmin(),
       ]);
@@ -90,13 +90,15 @@ export const StudentsList: React.FC<Props> = ({ lang }) => {
       </div>
 
       {/* Accès payant / accès offert */}
-      <AccessSettingsPanel
-        key={String(accessReady)}
-        settings={accessSettings}
-        tablesReady={accessReady}
-        onSaved={setAccessSettings}
-        lang={lang}
-      />
+      {!loading && (
+        <AccessSettingsPanel
+          key={String(accessReady)}
+          settings={accessSettings}
+          tablesReady={accessReady}
+          onSaved={setAccessSettings}
+          lang={lang}
+        />
+      )}
 
       {/* Search Bar */}
       <div className="relative max-w-md">
@@ -115,7 +117,7 @@ export const StudentsList: React.FC<Props> = ({ lang }) => {
       {loading ? (
         <div className="p-12 text-center text-xs text-[var(--color-text-muted)] flex items-center justify-center gap-2">
           <span className="w-4 h-4 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
-          <span>Chargement de la liste des élèves...</span>
+          <span>{lang === 'fr' ? 'Chargement de la liste des élèves…' : 'Loading the student list…'}</span>
         </div>
       ) : filteredStudents.length === 0 ? (
         <div className="p-12 rounded-3xl bg-[var(--color-card-bg)] border border-[var(--color-card-border)] text-center space-y-3">
@@ -124,7 +126,7 @@ export const StudentsList: React.FC<Props> = ({ lang }) => {
             {t.admin.noStudentsFound}
           </h3>
           <p className="text-xs text-[var(--color-text-muted)]">
-            Aucun compte avec le rôle 'eleve' ne correspond à votre recherche.
+            {lang === 'fr' ? 'Aucun élève ne correspond à ta recherche.' : 'No student matches your search.'}
           </p>
         </div>
       ) : (
@@ -153,10 +155,10 @@ export const StudentsList: React.FC<Props> = ({ lang }) => {
                           {student.full_name}
                         </h3>
                         <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
-                          {student.role}
+                          {lang === 'fr' ? 'Élève' : 'Student'}
                         </span>
                         <span className="text-[10px] uppercase px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">
-                          {student.status}
+                          {student.status === 'active' || student.status === 'actif' ? (lang === 'fr' ? 'Actif' : 'Active') : student.status}
                         </span>
                       </div>
                       <p className="text-xs text-[var(--color-text-muted)] font-mono">
@@ -171,7 +173,7 @@ export const StudentsList: React.FC<Props> = ({ lang }) => {
                       <span>{t.admin.studentRegistrationDate} : {formattedDate}</span>
                     </div>
                     <span className="text-[11px] px-2 py-0.5 rounded-md bg-[var(--color-bg-app)] border border-[var(--color-card-border)] font-semibold">
-                      Langue : {student.preferred_language.toUpperCase()}
+                      {lang === 'fr' ? 'Langue' : 'Language'} : {student.preferred_language.toUpperCase()}
                     </span>
                   </div>
                 </div>
@@ -228,12 +230,12 @@ export const StudentsList: React.FC<Props> = ({ lang }) => {
 
                           <div className="flex items-center justify-between text-[10px] text-[var(--color-text-muted)]">
                             <span>
-                              {enr.completedLessonsCount} / {enr.totalLessonsCount} leçons validées
+                              {enr.completedLessonsCount} / {enr.totalLessonsCount} {lang === 'fr' ? 'leçons validées' : 'lessons completed'}
                             </span>
                             {enr.progressPercent === 100 && (
                               <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-0.5">
                                 <CheckCircle2 className="w-3 h-3" />
-                                <span>Terminé</span>
+                                <span>{lang === 'fr' ? 'Terminé' : 'Completed'}</span>
                               </span>
                             )}
                           </div>

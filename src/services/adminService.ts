@@ -323,7 +323,7 @@ export async function saveExerciseTestsAdmin(
 /**
  * Get students list (read-only for MVP)
  */
-export async function getStudentsListAdmin(): Promise<AdminStudentItem[]> {
+export async function getStudentsListAdmin(lang: 'fr' | 'en' = 'fr'): Promise<AdminStudentItem[]> {
   // If Supabase is available, query real users
   if (isSupabaseConfigured()) {
     try {
@@ -370,16 +370,35 @@ export async function getStudentsListAdmin(): Promise<AdminStudentItem[]> {
           // table pas encore créée : on affiche seulement les inscriptions
         }
 
+        // Vrais titres et vrai nombre de leçons, lus dans la base
+        const index = new Map<string, { title: string; total: number }>();
+        const { data: courseRows } = await supabase
+          .from('courses')
+          .select('id, course_translations(lang, title), modules(lessons(id))');
+        for (const c of (courseRows || []) as any[]) {
+          const tr = (c.course_translations || []) as { lang: string; title: string }[];
+          index.set(c.id, {
+            title: tr.find((x) => x.lang === lang)?.title || tr.find((x) => x.lang === 'fr')?.title || '',
+            total: ((c.modules || []) as any[]).reduce((n, m) => n + (m.lessons?.length || 0), 0),
+          });
+        }
         const titleOf = (courseId: string): string =>
-          INITIAL_COURSES.find((c) => c.id === courseId)?.translations.fr.title || 'Cours';
+          index.get(courseId)?.title ||
+          INITIAL_COURSES.find((c) => c.id === courseId)?.translations[lang]?.title ||
+          (lang === 'fr' ? 'Cours supprimé' : 'Deleted course');
         const totalOf = (courseId: string, completed: number): number =>
-          Math.max(DETAILED_COURSE_MODULES[courseId]?.reduce((n, m) => n + m.lessons.length, 0) || 0, completed);
+          Math.max(
+            index.get(courseId)?.total ||
+              DETAILED_COURSE_MODULES[courseId]?.reduce((n, m) => n + m.lessons.length, 0) ||
+              0,
+            completed
+          );
 
         return users.map((u: any) => {
           const enrolled = (u.enrollments || []) as any[];
           const rows = enrolled.map((e: any) => {
             const courseTitle =
-              e.courses?.course_translations?.find((ct: any) => ct.lang === 'fr')?.title ||
+              e.courses?.course_translations?.find((ct: any) => ct.lang === lang)?.title ||
               titleOf(e.course_id);
             const completed = done.get(`${u.id}::${e.course_id}`)?.size || 0;
             return {
