@@ -85,7 +85,7 @@ export const PublicHeader: React.FC<Props> = ({
       id={`${idp}btn-header-theme-toggle`}
       type="button"
       onClick={onToggleTheme}
-      className="shrink-0 flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl border border-slate-700/80 bg-slate-900/80 hover:bg-slate-800 text-slate-200 hover:text-white text-xs font-semibold transition active:scale-95 shadow-2xs group"
+      className="shrink-0 flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-xl border border-slate-700/80 bg-slate-900/80 hover:bg-slate-800 text-slate-200 hover:text-white text-xs font-semibold transition active:scale-95 shadow-2xs group"
       title={themeLabel}
       aria-label={themeLabel}
     >
@@ -94,7 +94,7 @@ export const PublicHeader: React.FC<Props> = ({
       ) : (
         <Sun className="w-3.5 h-3.5 text-[#F5C744] group-hover:text-amber-300 transition-colors" />
       )}
-      <span className="hidden lg:inline text-xs font-medium">{themeLabel}</span>
+      <span className="hidden xl:inline text-xs font-medium">{themeLabel}</span>
     </button>
   );
 
@@ -112,10 +112,10 @@ export const PublicHeader: React.FC<Props> = ({
         aria-pressed={fxMode === 'full'}
         title={label}
         aria-label={label}
-        className="rb-fxbtn shrink-0 flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl border border-slate-700/80 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold transition active:scale-95"
+        className="rb-fxbtn shrink-0 flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-xl border border-slate-700/80 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold transition active:scale-95"
       >
         <Sparkles className="w-3.5 h-3.5" />
-        <span className="hidden lg:inline">{fxMode === 'full' ? (fr ? 'Effets' : 'Effects') : (fr ? 'Léger' : 'Light')}</span>
+        <span className="hidden xl:inline">{fxMode === 'full' ? (fr ? 'Effets' : 'Effects') : (fr ? 'Léger' : 'Light')}</span>
       </button>
     );
   };
@@ -140,9 +140,9 @@ export const PublicHeader: React.FC<Props> = ({
 
   return (
     <header className="rb-header sticky top-0 z-50 w-full bg-[#070D1E] border-b border-[#1E293B] text-slate-100 shadow-md">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 md:h-20 py-2 md:py-0 flex items-center justify-between gap-2">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 lg:h-20 py-2 lg:py-0 flex items-center justify-between gap-2">
         {/* Left: Brand with dark navy + neon accent */}
-        <div className="flex items-center gap-6 sm:gap-8 min-w-0">
+        <div className="flex items-center gap-4 xl:gap-8 min-w-0">
           <button
             id="brand-home-link"
             type="button"
@@ -165,21 +165,21 @@ export const PublicHeader: React.FC<Props> = ({
                 </span>
                 <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#BEF264] animate-pulse" />
               </div>
-              <span className="hidden sm:block text-[11px] font-medium text-slate-400 group-hover:text-slate-300 transition-colors">
+              <span className="hidden sm:block whitespace-nowrap truncate text-[11px] font-medium text-slate-400 group-hover:text-slate-300 transition-colors">
                 {t.brand.tagline}
               </span>
             </div>
           </button>
 
           {/* Nav links (ordinateur) */}
-          <nav className="hidden md:flex items-center gap-1.5 pl-2 border-l border-slate-800">
+          <nav className="hidden lg:flex shrink-0 items-center gap-0.5 xl:gap-1.5 pl-2 border-l border-slate-800">
             {navItems.map((n) => (
               <button
                 key={n.id}
                 id={`nav-link-${n.id}`}
                 type="button"
                 onClick={() => onNavigate(n.view)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition ${
+                className={`px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide whitespace-nowrap transition ${
                   n.active ? 'bg-white/10 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-white/5'
                 }`}
               >
@@ -190,7 +190,7 @@ export const PublicHeader: React.FC<Props> = ({
               id="nav-link-student-space"
               type="button"
               onClick={() => onNavigate('student-dashboard')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition flex items-center gap-1.5 ${
+              className={`px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide whitespace-nowrap transition flex items-center gap-1.5 ${
                 spaceActive ? 'bg-[#BEF264]/20 text-[#BEF264] font-bold border border-[#BEF264]/40' : 'text-slate-300 hover:text-white hover:bg-white/5'
               }`}
             >
@@ -203,7 +203,7 @@ export const PublicHeader: React.FC<Props> = ({
                 id="nav-link-admin-space"
                 type="button"
                 onClick={() => onNavigate('admin-dashboard')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition flex items-center gap-1.5 ${
+                className={`px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide whitespace-nowrap transition flex items-center gap-1.5 ${
                   adminActive ? 'bg-purple-500/20 text-purple-300 font-bold border border-purple-500/40' : 'text-purple-300 hover:text-white hover:bg-purple-500/10'
                 }`}
               >
@@ -217,7 +217,7 @@ export const PublicHeader: React.FC<Props> = ({
         {/* Right actions */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {/* Thème et langue : ici sur ordinateur, sur la 2e ligne sur téléphone */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-2 xl:gap-3">
             {fxButton('')}
             {themeButton('')}
             {langToggle('')}
@@ -225,7 +225,7 @@ export const PublicHeader: React.FC<Props> = ({
 
           {/* Auth State buttons */}
           {user ? (
-            <div className="flex items-center gap-1.5 sm:gap-2 md:pl-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 lg:pl-1 xl:pl-2">
               <button
                 id="btn-header-dashboard"
                 type="button"
@@ -252,7 +252,7 @@ export const PublicHeader: React.FC<Props> = ({
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-1 sm:gap-2 md:pl-2">
+            <div className="flex items-center gap-1 sm:gap-2 lg:pl-1 xl:pl-2">
               <button
                 id="btn-header-login"
                 type="button"
@@ -275,7 +275,7 @@ export const PublicHeader: React.FC<Props> = ({
       </div>
 
       {/* Téléphone : 2e ligne = menu qui défile sur le côté + langue + thème (rien ne déborde de l'écran) */}
-      <div className="md:hidden border-t border-slate-800/80">
+      <div className="lg:hidden border-t border-slate-800/80">
         <div className="px-3 py-2 flex items-center gap-2">
           <nav
             id="mobile-nav"

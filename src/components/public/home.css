@@ -170,6 +170,62 @@ html.dark .bg-fuchsia-50 { background: rgba(232, 121, 249, 0.14) !important; bor
 .rb-lead-btn:hover { background: #fff; }
 .rb-lead-btn:focus-visible { outline: 3px solid #3ecf6e; outline-offset: 3px; }
 
+/* Bouton « Essayer sans compte » */
+.rb-cta-2 {
+  padding: 0.95rem 1.4rem; border-radius: 9999px; font-weight: 600; font-size: 0.95rem;
+  color: var(--color-text-main); border: 1px solid var(--color-text-subtle); transition: background 0.2s ease;
+}
+.rb-cta-2:hover { background: rgba(148, 163, 184, 0.14); }
+.rb-cta-2:focus-visible { outline: 3px solid #10b981; outline-offset: 3px; }
+
+/* Mini-atelier sans compte */
+.rb-try-section { scroll-margin-top: 7rem; }
+.rb-try { display: grid; overflow: hidden; border-radius: 1.5rem; border: 1px solid var(--color-border); background: var(--color-bg-card); }
+@media (min-width: 900px) { .rb-try { grid-template-columns: 1.15fr 0.85fr; } }
+.rb-try-main { padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+@media (min-width: 640px) { .rb-try-main, .rb-try-side { padding: 2rem !important; } }
+.rb-try-situation { font-size: 0.95rem; line-height: 1.6; color: var(--color-text-muted); }
+.rb-try-situation b, .rb-try-label, .rb-try-example b { display: block; font-size: 0.85rem; font-weight: 600; color: var(--color-text-main); }
+.rb-try-situation b { margin-bottom: 0.2rem; }
+.rb-try-label { margin-top: 0.5rem; }
+.rb-try textarea {
+  width: 100%; min-height: 8.5rem; resize: vertical; padding: 0.9rem 1rem; border-radius: 1rem; font: inherit; font-size: 1rem; line-height: 1.55;
+  color: var(--color-text-main); background: var(--color-bg-card-subtle); border: 1px solid var(--color-text-subtle);
+}
+.rb-try textarea::placeholder { color: var(--color-text-muted); }
+.rb-try textarea:focus-visible { outline: 3px solid #10b981; outline-offset: 1px; }
+.rb-try-short { font-size: 0.85rem; font-weight: 600; color: #b45309; }
+html.dark .rb-try-short { color: #fcd34d; }
+.rb-try-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.rb-try-check { padding: 0.8rem 1.5rem; border-radius: 9999px; font-size: 0.95rem; font-weight: 700; background: #0f172a; color: #fff; transition: background 0.2s ease; }
+.rb-try-check:hover { background: #1e293b; }
+html.dark .rb-try-check { background: #f5c744; color: #0b1b2b; }
+html.dark .rb-try-check:hover { background: #ffd866; }
+.rb-try-check:focus-visible { outline: 3px solid #10b981; outline-offset: 3px; }
+.rb-try-example { padding: 0.9rem 1rem; border-radius: 1rem; background: var(--color-bg-card-subtle); font-size: 0.9rem; line-height: 1.55; color: var(--color-text-muted); }
+.rb-try-example p { margin: 0.25rem 0 0.5rem; }
+.rb-try-side { padding: 1.5rem; display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; background: #0b1b2b; color: #f4f1e9; }
+html.dark .rb-try-side { background: rgba(0, 0, 0, 0.25); }
+.rb-try-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+.rb-try-side li { display: flex; align-items: center; gap: 0.7rem; font-size: 1rem; color: #cbd5e1; }
+.rb-try-side li svg { flex: none; color: #64748b; }
+.rb-try-side li.ok { color: #f4f1e9; } .rb-try-side li.ok svg { color: #3ecf6e; }
+.rb-try-side li.ko { color: #fde68a; } .rb-try-side li.ko svg { color: #f5c744; }
+.rb-try-tip { display: flex; gap: 0.7rem; padding: 0.9rem 1rem; border-radius: 1rem; font-size: 0.9rem; line-height: 1.5; background: #f9e08a; color: #3b2f05; }
+.rb-try-tip svg { flex: none; margin-top: 0.2rem; }
+.rb-try-done { display: grid; gap: 0.75rem; font-size: 0.95rem; line-height: 1.55; color: #cbd5e1; }
+.rb-try-win { display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem; font-weight: 700; color: #f4f1e9; }
+.rb-try-win svg { color: #3ecf6e; }
+.rb-try-done blockquote { margin: 0; padding: 0.9rem 1rem; border-radius: 1rem 1rem 1rem 0.3rem; background: #14532d; color: #f0fdf4; }
+.rb-try-done blockquote b { display: block; font-size: 0.75rem; font-weight: 600; opacity: 0.85; }
+.rb-try-retry { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; }
+.rb-try-retry:hover { color: #fff; }
+.rb-try-retry:focus-visible { outline: 2px solid #3ecf6e; outline-offset: 3px; border-radius: 4px; }
+.rb-try-note { margin: 1rem auto 0; max-width: 44rem; text-align: center; font-size: 0.8rem; line-height: 1.5; color: var(--color-text-muted); }
+
+/* Cartes vides pendant le chargement des cours */
+.rb-skel { height: 15rem; border-radius: 1.5rem; border: 1px solid var(--color-border); background: var(--color-bg-card); opacity: 0.6; }
+
 @media (prefers-reduced-motion: reduce) {
   .rb-dot::after { animation: none; opacity: 0; }
   .rb-cta, .rb-cta-arrow, .rb-proj { transition: none; }

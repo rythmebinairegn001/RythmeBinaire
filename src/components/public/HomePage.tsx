@@ -18,6 +18,7 @@ import {
 import { PreferredLanguage, CourseTrack } from '../../types/database';
 import { ProjectArt, PROJECTS } from './homeProjects';
 import { HeroScene } from './HeroScene';
+import { TryPrompt } from './TryPrompt';
 import { tiltHandlers } from '../ui/tilt';
 import { BRAND } from '../../lib/brand';
 import { getTranslation } from '../../lib/i18n';
@@ -28,14 +29,18 @@ interface Props {
   onNavigate: (view: string, filter?: CourseTrack) => void;
   onSelectCourse: (course: PublicCourseItem) => void;
   featuredCourses: PublicCourseItem[];
+  /** Vrais cours pas encore arrivés : on montre des cartes vides plutôt que les cours d'exemple */
+  loading?: boolean;
 }
 
 export const HomePage: React.FC<Props> = ({
   lang,
   onNavigate,
   onSelectCourse,
-  featuredCourses,
+  featuredCourses: allCourses,
+  loading = false,
 }) => {
+  const featuredCourses = loading ? [] : allCourses;
   const t = getTranslation(lang);
   const fr = lang === 'fr';
   // Filtre des formations phares (« Tout » ou un parcours présent dans la liste)
@@ -47,6 +52,12 @@ export const HomePage: React.FC<Props> = ({
     .filter((c) => trackFilter === 'all' || c.track === trackFilter)
     .sort((a, b) => rank(a) - rank(b))
     .slice(0, 3);
+
+  const goToTry = () => {
+    const smooth = document.documentElement.getAttribute('data-fx') === 'full';
+    document.getElementById('try-prompt')?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    document.getElementById('try-prompt-input')?.focus({ preventScroll: true });
+  };
 
   const openProject = (courseId: string, track: CourseTrack) => {
     const course = featuredCourses.find((c) => c.id === courseId);
@@ -84,8 +95,8 @@ export const HomePage: React.FC<Props> = ({
               {t.home.heroSubtitle}
             </p>
 
-            {/* Un seul bouton principal */}
-            <div className="pt-2 flex justify-center lg:justify-start">
+            {/* Un bouton principal, et l'essai sans compte */}
+            <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
               <button
                 id="hero-btn-register"
                 type="button"
@@ -96,6 +107,9 @@ export const HomePage: React.FC<Props> = ({
                 <span className="rb-cta-arrow" aria-hidden="true">
                   <ArrowRight className="w-4 h-4" />
                 </span>
+              </button>
+              <button type="button" id="hero-btn-try" onClick={goToTry} className="rb-cta-2">
+                {fr ? 'Essayer sans compte' : 'Try without an account'}
               </button>
             </div>
 
@@ -150,6 +164,9 @@ export const HomePage: React.FC<Props> = ({
           </div>
         </div>
       </section>
+
+      {/* MINI-ATELIER SANS COMPTE */}
+      <TryPrompt key={lang} lang={lang} onRegister={() => onNavigate('register')} />
 
       {/* SECTION 1: L'IA EN PREMIER, PUIS LES AUTRES DOMAINES */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -451,7 +468,7 @@ export const HomePage: React.FC<Props> = ({
             onClick={() => onNavigate('catalog')}
             className="text-xs font-semibold text-slate-900 hover:text-blue-700 flex items-center gap-1 transition"
           >
-            <span>{fr ? 'Voir tout le catalogue' : 'See the full catalog'} ({featuredCourses.length})</span>
+            <span>{fr ? 'Voir tout le catalogue' : 'See the full catalog'}{loading ? '' : ` (${featuredCourses.length})`}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -482,6 +499,7 @@ export const HomePage: React.FC<Props> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {loading && [0, 1, 2].map((i) => <div key={i} className="rb-skel" aria-hidden="true" />)}
           {shownCourses.map((course) => {
             const translation = course.translations[lang] || course.translations.fr;
             const tr = trackInfo(course.track);

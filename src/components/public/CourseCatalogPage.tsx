@@ -11,6 +11,8 @@ interface Props {
   lang: PreferredLanguage;
   onSelectCourse: (course: PublicCourseItem) => void;
   initialTrackFilter?: CourseTrack | 'all';
+  /** Vrais cours pas encore arrivés */
+  loading?: boolean;
 }
 
 export const CourseCatalogPage: React.FC<Props> = ({
@@ -18,6 +20,7 @@ export const CourseCatalogPage: React.FC<Props> = ({
   lang,
   onSelectCourse,
   initialTrackFilter = 'all',
+  loading = false,
 }) => {
   const t = getTranslation(lang);
 
@@ -140,13 +143,23 @@ export const CourseCatalogPage: React.FC<Props> = ({
           ))}
 
           <span className="ml-auto text-xs text-slate-600 font-medium pr-1">
-            {filteredCourses.length} {filteredCourses.length > 1 ? 'cours disponibles' : 'cours disponible'}
+            {loading
+              ? (lang === 'fr' ? 'Chargement des cours…' : 'Loading courses…')
+              : lang === 'fr'
+              ? `${filteredCourses.length} ${filteredCourses.length > 1 ? 'cours disponibles' : 'cours disponible'}`
+              : `${filteredCourses.length} ${filteredCourses.length === 1 ? 'course available' : 'courses available'}`}
           </span>
         </div>
       </div>
 
       {/* Courses Grid */}
-      {filteredCourses.length === 0 ? (
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="h-60 rounded-3xl border border-slate-200 bg-white opacity-60" />
+          ))}
+        </div>
+      ) : filteredCourses.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-3xl border border-slate-200 p-8 space-y-3">
           <BookOpen className="w-10 h-10 text-slate-300 mx-auto" />
           <p className="text-sm font-semibold text-slate-700">{t.catalog.noResults}</p>

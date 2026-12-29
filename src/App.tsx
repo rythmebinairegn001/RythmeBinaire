@@ -103,6 +103,9 @@ type AppView =
   | 'verify'
   | 'admin-dashboard';
 
+/** Liste vide stable, le temps que les vrais cours arrivent */
+const NO_COURSES: PublicCourseItem[] = [];
+
 export default function App() {
   const [lang, setLang] = useState<PreferredLanguage>(() => {
     const saved = localStorage.getItem('rythmebinaire_lang') as PreferredLanguage;
@@ -153,6 +156,8 @@ export default function App() {
   const [selectedCourseForDetail, setSelectedCourseForDetail] = useState<PublicCourseItem | null>(null);
 
   const [courses, setCourses] = useState<PublicCourseItem[]>(INITIAL_COURSES);
+  // Faux tant que les vrais cours ne sont pas arrivés : l'accueil et le catalogue n'affichent pas les cours d'exemple
+  const [coursesReady, setCoursesReady] = useState(false);
   const [sessionUser, setSessionUser] = useState<UserProfile | null>(null);
   // Accès payant / offert : lu à chaque entrée dans un cours, une leçon ou un exercice
   const [myAccess, setMyAccess] = useState<{ loaded: boolean; settings: AccessSettings; grant: AccessGrant | null }>({
@@ -264,8 +269,12 @@ export default function App() {
       if (last && last.lang === lang && (!uid || last.uid === uid)) return;
       const request = { lang, uid };
       coursesLoadRef.current = request;
-      const data = await fetchPublishedCourses(lang);
-      if (data && coursesLoadRef.current === request) setCourses(data);
+      try {
+        const data = await fetchPublishedCourses(lang);
+        if (data && coursesLoadRef.current === request) setCourses(data);
+      } finally {
+        if (coursesLoadRef.current === request) setCoursesReady(true);
+      }
     })();
   }, [lang, sessionUser?.id]);
 
@@ -585,6 +594,7 @@ export default function App() {
                 onNavigate={handleNavigate}
                 onSelectCourse={(course) => setSelectedCourseForDetail(course)}
                 featuredCourses={courses}
+                loading={!coursesReady}
               />
             )}
 
@@ -593,7 +603,8 @@ export default function App() {
             {/* 2. PUBLIC COURSE CATALOG PAGE */}
             {currentView === 'catalog' && (
               <CourseCatalogPage
-                courses={courses}
+                courses={coursesReady ? courses : NO_COURSES}
+                loading={!coursesReady}
                 lang={lang}
                 initialTrackFilter={catalogTrackFilter}
                 onSelectCourse={(course) => setSelectedCourseForDetail(course)}
