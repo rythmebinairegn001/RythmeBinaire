@@ -14,6 +14,7 @@ import { PublicCourseItem } from '../../data/coursesData';
 import { DetailedLesson, getCourseLessonsList } from '../../data/lessonsData';
 import { StudentCourseProgress } from '../../services/studentService';
 import { MansaraChatDialog } from './MansaraChat';
+import { MansaraBubble } from '../ui/MansaraFloat';
 import { getAssistantUrl } from '../../services/assistantService';
 import { useTilt3D } from '../../hooks/useTilt3D';
 
@@ -113,6 +114,8 @@ export const StudentLessonPage: React.FC<Props> = ({
           </span>
         </div>
       </div>
+      {/* La même bulle que sur le reste du site, mais ici Mansara connaît la leçon ouverte */}
+      {getAssistantUrl() !== null && !askOpen && <MansaraBubble lang={lang} greet={false} onOpen={() => setAskOpen(true)} />}
       {askOpen && (
         <MansaraChatDialog
           lang={lang}

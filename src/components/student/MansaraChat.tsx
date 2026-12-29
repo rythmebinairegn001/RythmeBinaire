@@ -15,10 +15,12 @@ export const MansaraChatDialog: React.FC<{
   context?: AssistantContext;
   /** Adresse de l'application Mansara AI complète (facultatif) : lien discret en bas. */
   externalUrl?: string | null;
-}> = ({ lang, onClose, context, externalUrl }) => {
+  /** Question déjà écrite avant la connexion : placée dans la zone de saisie, l'élève l'envoie lui-même. */
+  initialText?: string;
+}> = ({ lang, onClose, context, externalUrl, initialText }) => {
   const fr = lang === 'fr';
   const [msgs, setMsgs] = useState<AssistantTurn[]>([]);
-  const [text, setText] = useState('');
+  const [text, setText] = useState((initialText ?? '').slice(0, ASSISTANT_MAX_CHARS));
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);

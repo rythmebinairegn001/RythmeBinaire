@@ -4,6 +4,8 @@ import { supabase, isSupabaseConfigured } from './lib/supabase';
 import { UserProfile, PreferredLanguage, CourseTrack } from './types/database';
 import { PublicCourseItem, INITIAL_COURSES } from './data/coursesData';
 import { fetchPublishedCourses } from './services/courseService';
+import { getAssistantUrl } from './services/assistantService';
+import { MansaraFloat } from './components/ui/MansaraFloat';
 import { ThemeMode, getInitialTheme, applyTheme } from './lib/theme';
 
 // Layout & Public Components
@@ -102,6 +104,12 @@ type AppView =
   | 'teacher'
   | 'verify'
   | 'admin-dashboard';
+
+/**
+ * Pages où la bulle de Mansara n'apparaît pas : formulaires de connexion, exercice (il a déjà ses indices),
+ * leçon (elle a sa propre bulle, qui connaît la leçon), espaces de gestion.
+ */
+const NO_MANSARA: AppView[] = ['login', 'register', 'forgot', 'reset', 'student-lesson', 'student-exercise', 'teacher', 'admin-dashboard'];
 
 /** Liste vide stable, le temps que les vrais cours arrivent */
 const NO_COURSES: PublicCourseItem[] = [];
@@ -952,6 +960,12 @@ export default function App() {
         )}
         </Suspense>
       </main>
+
+      {/* Mansara flottante : visiteur = réponses prêtes ; élève = vraie discussion ; compte enfant (ou pas encore vérifié) = cachée */}
+      {!loading && !NO_MANSARA.includes(currentView) &&
+        (!sessionUser || (getAssistantUrl() !== null && (sessionUser.role !== 'eleve' || isChildAccount === false))) && (
+          <MansaraFloat lang={lang} member={!!sessionUser} onNavigate={handleNavigate} />
+        )}
 
       {/* Course Detail Modal (Accessible from anywhere without page reload) */}
       <CourseDetailModal
